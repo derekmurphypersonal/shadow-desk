@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.1 (2026-12-17)
+
+Tuning and tidying after 1.6.
+
+- Crises are harder and reward real effort. Your hand starts at 20 (was 30) and loses 14 a month to neglect (was 8); an hour in the Situation Room adds 8 (was 12); country actions count in full. Measured over 24 presidencies: a President who works every crisis wins about two in three (was four in five), one who only spends diary time about half (was nearly two in three), one who waits wins almost none.
+- Fresher advice. Advice that has led the "Needs your attention" list for months steps aside for a while (12 priority a month, up to 36), so other openings get a turn; crises and the run-up to an election never step aside. The "sign defence pacts" mandate now names a country to sign with, or the friend closest to qualifying. Measured with the guided bot: advice repeated from the month before fell from 57% to 50% in 1990 and from 87% to 63% in 2026, and the bot acted on the advice about once a month instead of once every four to six.
+- The test suite now fails if any script in the game fails to compile, including screens the tests never open.
+- `tests/crisis_tune.gd` measures how often crises end well for a hard-working, a diary-only and an idle President.
+
 ## 1.6.0 (2026-11-09)
 
 Tension and conversation, built on the 1.5 diary.

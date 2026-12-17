@@ -53,6 +53,7 @@ static func tick(s: GameState, map_data: Dictionary, events: Array) -> void:
 	s.stats["max_pacts"] = maxi(int(s.stats.get("max_pacts", 0)), pacts)
 	s.score = s.agenda_score()
 	s.record_history()
+	Guidance.age(s, map_data)
 
 
 static func _us_funds(s: GameState) -> void:

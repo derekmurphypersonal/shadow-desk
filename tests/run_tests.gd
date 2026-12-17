@@ -11,6 +11,8 @@ func check(cond: bool, what: String) -> void:
 
 
 func _init() -> void:
+	await process_frame   # let the autoloads (Game, Audio, Settings) register before scripts that use them compile
+	_scripts_compile()
 	var map_data := ScenarioLoader.load_map()
 	check(map_data.get("countries", {}).size() > 150, "map loads")
 	var scenarios := ScenarioLoader.list_scenarios()
@@ -25,6 +27,29 @@ func _init() -> void:
 	_crises(map_data)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(1 if failures > 0 else 0)
+
+
+## Every script in the game must compile. A parse error in a script the tests never touch would
+## otherwise only show up when a player opens that screen.
+func _scripts_compile() -> void:
+	var paths: Array = []
+	_collect("res://scripts", paths)
+	_collect("res://tests", paths)
+	for path in paths:
+		var sc: Variant = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
+		check(sc is GDScript and (sc as GDScript).can_instantiate(), "script compiles: %s" % path)
+	check(paths.size() >= 30, "found the game's scripts (%d)" % paths.size())
+
+
+func _collect(dir: String, out: Array) -> void:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	for f in d.get_files():
+		if f.ends_with(".gd"):
+			out.append(dir.path_join(f))
+	for sub in d.get_directories():
+		_collect(dir.path_join(sub), out)
 
 
 func _play(s: GameState, events: Array, map_data: Dictionary, turns: int) -> void:
@@ -181,6 +206,24 @@ func _desk(map_data: Dictionary) -> void:
 		for pin in Guidance.pins(s, map_data):
 			check(s.is_active(String(pin["iso"])) and String(pin["text"]) != "", "pins point at live countries")
 		check(Simulation.pc_regen(s) >= 1.0, "political capital always refills")
+	# Stale advice steps aside for a while; crises never do.
+	var g := ScenarioLoader.new_game("modern_2026", "peacemaker", true, 4, map_data)
+	var first := Guidance.suggest(g, map_data, 3)
+	check(not first.is_empty(), "there is advice at the start")
+	var top := Guidance.key(first[0])
+	var pri0 := int(first[0]["pri"])
+	for i in 4:
+		Guidance.age(g, map_data)
+	var later := Guidance.suggest(g, map_data, 12)
+	for it in later:
+		if Guidance.key(it) == top and pri0 < 88:
+			check(int(it["pri"]) < pri0, "advice shown for months loses priority")
+	Crises.start(g, "famine", "YEM" if g.is_active("YEM") else "SOM")
+	for i in 5:
+		Guidance.age(g, map_data)
+	check(String(Guidance.suggest(g, map_data, 1)[0]["title"]).begins_with("Crisis"), "a live crisis stays at the top")
+	var back2 := GameState.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())), map_data)
+	check(back2.us.get("advice_age", {}).size() == g.us["advice_age"].size(), "advice ages survive save/load")
 	check(Diary.weekday(1990, 6, 4) == "Mon" and Diary.weekday(2026, 11, 9) == "Mon", "weekdays are real")
 
 
@@ -205,10 +248,10 @@ func _crises(map_data: Dictionary) -> void:
 			saw_hand = true
 	check(saw_hand, "crisis choices preview their effect on your hand")
 	Events.resolve(s, 0, map_data)
-	check(is_equal_approx(float(c["hand"]), 45.0), "taking charge strengthens your hand (%.0f)" % float(c["hand"]))
+	check(is_equal_approx(float(c["hand"]), Crises.START_HAND + 15.0), "taking charge strengthens your hand (%.0f)" % float(c["hand"]))
 	s.us["funds"]["aid"] = 20.0
 	var note := Actions.perform(s, hungry, "aid", map_data)
-	check(note.contains("your hand") and float(c["hand"]) > 45.0, "a helping action strengthens your hand")
+	check(note.contains("your hand") and float(c["hand"]) > Crises.START_HAND + 15.0, "a helping action strengthens your hand")
 	var h := float(c["hand"])
 	Actions.perform(s, hungry, "aid", map_data)
 	check(is_equal_approx(float(c["hand"]), h), "the same action counts once a month")

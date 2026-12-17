@@ -76,3 +76,10 @@ Balance moved a little toward the player (bot approval up 1 to 4 points). The pa
 ### Balance
 
 Careful bots still serve two terms in nearly every game and the passive bot still loses every game. Crises count toward the grade (+1 for a good end, −1.5 for a bad one).
+
+## 1.6.1: tuning
+
+- **Crises should be won by effort, not by default.** In 1.6 a bot that worked every crisis won four in five and one that only kept diary time won almost two in three, so the work barely mattered. `tests/crisis_tune.gd` plays three styles of President over 24 presidencies. The tuning constants now sit at the top of `crises.gd` (start 20, neglect 14 a month, diary 8, actions at full value, cap 90) and give roughly 63% / 45% / 4% for worker / diary-only / idle. A good end is likely when you work it and a bad one near certain when you do not, which is what makes the clock matter.
+- **Advice ages.** The attention list is a pure function of the state, so it showed the same long-running items every month. The simulation now records, once a month, how long each of the top three items has been shown (`s.us["advice_age"]`); `Guidance.suggest` lowers an item's priority by 12 for each month beyond the first, up to 36. Items come back once they drop out. Crises (88) and the election warning (90) are exempt. Aging is state, not interface memory, so it is deterministic and saved.
+- **Make standing goals actionable.** The worst repeater after the deficit was "sign defence pacts", which pointed nowhere. It now names the biggest friend ready to sign, or the friend closest to the threshold. The deficit warning still repeats when the deficit is genuinely high; that is the right advice.
+- **Compile everything.** `run_tests.gd` loads every script under `scripts/` and `tests/` after the autoloads register and fails on any that cannot be instantiated. A parse error in an interface script now fails the suite instead of only showing at import.

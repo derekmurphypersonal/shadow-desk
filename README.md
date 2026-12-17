@@ -4,7 +4,7 @@
 
 **The world is on your desk.** Shadow Desk is a geopolitical strategy game in the spirit of the early-90s presidential world-power simulations. You run US foreign policy one month at a time: read your daily brief, weigh seven advisors who each want something different, and decide where to send envoys, aid, sanctions, spies or the Marines. Then the world answers.
 
-Version 1.6.0 · Godot 4.7 · macOS, Windows, Linux
+Version 1.6.1 · Godot 4.7 · macOS, Windows, Linux
 
 ## Features
 

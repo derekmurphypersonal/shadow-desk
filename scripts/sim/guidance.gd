@@ -5,6 +5,23 @@ extends RefCounted
 ## action (optional action id to highlight)}. Higher pri first.
 
 
+const STALE_STEP := 12       # priority lost per month an item has already led the list
+const STALE_MAX := 36
+
+
+static func key(it: Dictionary) -> String:
+	return "%s|%s" % [it["iso"], it["action"]] if it["iso"] != "" else String(it["title"])
+
+
+## Called once a month by the simulation: how many months running each top item has been shown.
+static func age(s: GameState, map_data: Dictionary) -> void:
+	var old: Dictionary = s.us.get("advice_age", {})
+	var now := {}
+	for it in suggest(s, map_data, 3):
+		now[key(it)] = int(old.get(key(it), 0)) + 1
+	s.us["advice_age"] = now
+
+
 static func suggest(s: GameState, map_data: Dictionary, limit: int = 5) -> Array:
 	var out: Array = []
 	if s == null or s.game_over:
@@ -112,11 +129,18 @@ static func suggest(s: GameState, map_data: Dictionary, limit: int = 5) -> Array
 		if near != "":
 			out.append(_i(32, "diplomacy", "Envoy to %s" % s.c(near)["name"], "Relations are %d: %d short of %s." % [int(s.c(near)["relation"]), int(ceil(near_gap)), "a trade deal" if float(s.c(near)["relation"]) < 20.0 else "a defence pact"], near, "", "envoy"))
 
+	# Advice that has sat at the top for months goes stale: let other things through for a while.
+	# Crises and the run-up to an election never step aside.
+	var ages: Dictionary = u.get("advice_age", {})
+	for it in out:
+		var age := int(ages.get(key(it), 0))
+		if age >= 2 and int(it["pri"]) < 88:
+			it["pri"] = int(it["pri"]) - mini(STALE_MAX, STALE_STEP * (age - 1))
 	out.sort_custom(func(a, b): return int(a["pri"]) > int(b["pri"]))
 	var seen := {}
 	var final: Array = []
 	for it in out:
-		var k := "%s|%s" % [it["iso"], it["action"]] if it["iso"] != "" else String(it["title"])
+		var k := key(it)
 		if seen.has(k):
 			continue
 		seen[k] = true
@@ -193,7 +217,23 @@ static func _mandate_step(s: GameState, m: Dictionary, map_data: Dictionary) -> 
 					target = w["b"]
 			if target != "":
 				return _i(76, "diplomacy", tag + "broker peace in " + String(s.c(target)["name"]), "Best odds of any war right now: %d%%. Each deal counts as a treaty." % int(best_c), target, "", "peace")
-			return _i(50, "diplomacy", tag + "sign defence pacts", "No wars to settle. Defence pacts with close friends (relations 55+) also count as treaties of a kind and deter attacks.", "", "")
+			# No wars to settle: point at a concrete pact, or at the friend closest to qualifying.
+			var ready := ""
+			var near := ""
+			for c in s.active_isos():
+				var d := s.c(c)
+				if d.get("pact", false) or d.get("nuclear", false):
+					continue
+				var r := float(d["relation"])
+				if r >= 55.0 and (ready == "" or float(d["gdp"]) > float(s.c(ready)["gdp"])):
+					ready = c
+				elif r >= 35.0 and r < 55.0 and (near == "" or r > float(s.c(near)["relation"])):
+					near = c
+			if ready != "" and Actions.available(s, ready, "pact")["ok"]:
+				return _i(50, "diplomacy", tag + "defence pact with " + String(s.c(ready)["name"]), "No wars to settle. A pact with a close friend counts toward your treaties and deters attacks. The Senate votes on it.", ready, "", "pact")
+			if near != "":
+				return _i(48, "diplomacy", tag + "envoy to " + String(s.c(near)["name"]), "No wars to settle. They are at %d; at 55 they would sign a defence pact, which counts toward your treaties." % int(s.c(near)["relation"]), near, "", "envoy")
+			return _i(40, "diplomacy", tag + "sign defence pacts", "No wars to settle. Defence pacts with close friends (relations 55+) count toward your treaties and deter attacks.", "", "")
 		"freedom":
 			return _i(64, "standing", tag + "open up " + nm, "Freedom is %d and must reach %d. Aid and trade build a middle class; covert funding of the opposition is faster but risky." % [int(s.c(iso)["freedom"]), int(m["target"])], iso, "", "op_aid")
 		"terror":

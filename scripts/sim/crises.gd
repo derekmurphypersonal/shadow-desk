@@ -11,6 +11,13 @@ extends RefCounted
 ## Deterministic: only s.rng is used. No UI code.
 
 const MAX_ACTIVE := 2
+## Tuning. A crisis worked hard every month should end well about two times in three, one worked only
+## from the diary about half the time, and one left alone almost never (see tests/crisis_tune.gd).
+const START_HAND := 20.0
+const NEGLECT := 14.0         # lost every month
+const DIARY_TIME := 8.0      # an hour in the Situation Room, once a month
+const HELP_SCALE := 1.0      # country actions, from the HELPS table
+const MAX_HAND := 90.0
 const KINDS := {
 	"hostage": {"clock": 3, "speaker": "nsa", "art": "terror", "short": "Hostages in %s"},
 	"standoff": {"clock": 3, "speaker": "defense", "art": "war", "short": "Standoff over %s"},
@@ -109,7 +116,7 @@ static func best_help(s: GameState, c: Dictionary) -> Array:
 
 
 static func add_hand(c: Dictionary, delta: float) -> void:
-	c["hand"] = clampf(float(c["hand"]) + delta, 5.0, 95.0)
+	c["hand"] = clampf(float(c["hand"]) + delta, 5.0, MAX_HAND)
 
 
 ## Called from Actions.perform: a country action may strengthen your hand in a live crisis.
@@ -121,7 +128,7 @@ static func on_action(s: GameState, iso: String, id: String) -> String:
 		if c[table[id][1]] != iso:
 			continue
 		c["used"][id] = true
-		add_hand(c, float(table[id][0]))
+		add_hand(c, float(table[id][0]) * HELP_SCALE)
 		return "%s: your hand is now %s." % [c["title"], hand_word(c)]
 	return ""
 
@@ -131,7 +138,7 @@ static func work(s: GameState, id: String, _map_data: Dictionary) -> String:
 	var c := by_id(s, id)
 	if c.is_empty():
 		return "The crisis is already over."
-	add_hand(c, 12.0)
+	add_hand(c, DIARY_TIME)
 	c["worked"] = true
 	return "%s: a day in the Situation Room. Your hand is now %s." % [c["title"], hand_word(c)]
 
@@ -151,7 +158,7 @@ static func tick(s: GameState, map_data: Dictionary) -> void:
 		c["months"] = int(c["months"]) + 1
 		c["used"] = {}
 		c["worked"] = false
-		add_hand(c, -8.0)
+		add_hand(c, -NEGLECT)
 		if int(c["months"]) >= int(c["clock"]):
 			_resolve(s, c, map_data)
 			s.us["crises"].erase(c)
@@ -235,7 +242,7 @@ static func start(s: GameState, kind: String, iso: String, iso2: String = "") ->
 	var def: Dictionary = KINDS[kind]
 	var name := String(s.c(iso)["name"])
 	var c := {"id": n, "kind": kind, "iso": iso, "iso2": iso2, "months": 0, "clock": int(def["clock"]),
-		"hand": 30.0, "title": String(def["short"]) % name, "used": {}, "final": false, "worked": false}
+		"hand": START_HAND, "title": String(def["short"]) % name, "used": {}, "final": false, "worked": false}
 	s.us["crises"].append(c)
 	var labels: Array = START_CHOICES[kind]
 	var sp := String(def["speaker"])
