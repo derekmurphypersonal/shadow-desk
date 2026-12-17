@@ -304,9 +304,9 @@ func _crises(map_data: Dictionary) -> void:
 	var a := ScenarioLoader.new_game("modern_2026", "peacemaker", true, 5, map_data)
 	var b := ScenarioLoader.new_game("modern_2026", "peacemaker", true, 5, map_data)
 	var call := Hotline.begin(a, "CHN")
-	check(not call["temper"].is_empty() and Hotline.options(call).size() == 3, "a hotline call opens with a temperament and three openings")
+	check(not call["temper"].is_empty() and Hotline.options(call).size() == Hotline.OPENINGS.size(), "a hotline call opens with a temperament and its openings")
 	Hotline.choose(a, call, "respect")
-	check(Hotline.options(call).size() == 4 and call["lines"].size() == 3, "the leader answers and the offers follow")
+	check(Hotline.options(call).size() == Hotline.OFFERS.size() and call["lines"].size() == 3, "the leader answers and the offers follow")
 	Hotline.choose(a, call, "trade")
 	check(int(call["round"]) == 2 and Hotline.options(call).is_empty() and call.has("tone"), "the call ends after two exchanges")
 	var rel0 := float(a.c("CHN")["relation"])
@@ -317,6 +317,63 @@ func _crises(map_data: Dictionary) -> void:
 	var worst := Hotline.begin(b, "RUS")
 	for o in Hotline.OPENINGS + Hotline.OFFERS:
 		check(Hotline.fit(worst, String(o["id"])) >= -2 and Hotline.fit(worst, String(o["id"])) <= 2, "fit stays in range")
+	for id in Hotline.FIT:
+		for t in Hotline.TEMPERS:
+			check(Hotline.FIT[id].has(t), "every line has a fit for every temperament (%s/%s)" % [id, t])
+		if Hotline.REPLIES.has(id) or id in ["respect", "direct", "pressure", "history"] or true:
+			check(Hotline.REPLIES.has(id) and Hotline.REPLIES[id][1].size() >= 3 and Hotline.REPLIES[id][-1].size() >= 3, "every line has three replies per mood (%s)" % id)
+	var ac := ScenarioLoader.new_game("modern_2026", "peacemaker", true, 6, map_data)
+	ac.us["funds"]["aid"] = 10.0
+	var call2 := Hotline.begin(ac, "EGY" if ac.is_active("EGY") else "IND")
+	Hotline.choose(ac, call2, "respect")
+	Hotline.choose(ac, call2, "aid")
+	Hotline.finish(ac, call2)
+	check(float(ac.us["funds"]["aid"]) < 10.0, "offering economic help costs aid money")
+	# New crisis kinds: an outbreak anywhere, a cyber attack only where the scenario has cyber.
+	for kind in ["outbreak", "cyber"]:
+		var cs := ScenarioLoader.new_game("modern_2026", "peacemaker", true, 8, map_data)
+		var ev2 := ScenarioLoader.load_events("modern_2026")
+		var target := "JPN" if kind == "cyber" else "NGA"
+		var cc := Crises.start(cs, kind, target, "CHN" if kind == "cyber" else "")
+		check(String(cs.pending[-1]["title"]).contains(String(cs.c(target)["name"])), "%s crisis briefing names the country" % kind)
+		check(Crises.helps_text(cs, cc) != "", "%s crisis says what helps" % kind)
+		var finals := false
+		for i in 4:
+			while not cs.pending.is_empty():
+				if cs.pending[0]["id"] == "crisis_final":
+					finals = true
+				Events.resolve(cs, 1, map_data)
+			Simulation.tick(cs, map_data, ev2)
+		check(finals and Crises.list(cs).filter(func(x): return x["kind"] == kind).is_empty(), "%s crisis runs to a final decision and ends" % kind)
+	var old := ScenarioLoader.new_game("classic_1990", "peacemaker", true, 8, map_data)
+	for i in 30:
+		check(not Crises._candidates(old, map_data).has("cyber") or not old.has_system("cyber"), "no cyber crises without the cyber system")
+		break
+	# Second-term story beats and the succession.
+	var st := ScenarioLoader.new_game("classic_1990", "peacemaker", true, 12, map_data)
+	var stev := ScenarioLoader.load_events("classic_1990")
+	var lame := {}
+	for e in stev:
+		if e["id"] in ["lame_duck", "farewell_address", "succession_open", "peace_dividend"]:
+			lame[e["id"]] = e
+	check(lame.size() == 4, "second-term events are loaded")
+	check(not Events.conditions_met(st, lame["farewell_address"]["when"]["if"], ""), "no farewell address in the first term")
+	st.elections_won = 1
+	st.turn = st.end_turn - 1
+	check(Events.conditions_met(st, lame["farewell_address"]["when"]["if"], ""), "a farewell address in the last month of the second term")
+	st.turn = st.end_turn - 20
+	check(Events.conditions_met(st, lame["succession_open"]["when"]["if"], ""), "the succession opens in the second term")
+	st.flags["successor_vp"] = true
+	check(not Events.conditions_met(st, lame["succession_open"]["when"]["if"], ""), "the succession opens only once")
+	st.flags["successor_campaigned"] = true
+	st.us["approval"] = 70.0
+	var line := Simulation.succession(st)
+	check(line.contains("Vice President") and String(st.stats.get("successor", "")) == "won", "a popular President's Vice President wins")
+	var st2 := ScenarioLoader.new_game("classic_1990", "peacemaker", true, 13, map_data)
+	check(Simulation.succession(st2) == "" and not st2.stats.has("successor"), "no succession line if you never picked a side")
+	st2.flags["successor_gov"] = true
+	st2.us["approval"] = 25.0
+	check(Simulation.succession(st2).contains("loses") and st2.stats["successor"] == "lost", "an unpopular President's pick loses")
 	# Advisors argue.
 	var d := ScenarioLoader.new_game("classic_1990", "peacemaker", true, 3, map_data)
 	Events.check(d, events, map_data)

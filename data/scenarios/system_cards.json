@@ -113,5 +113,25 @@
   "speaker": "cia",
   "title": "$NAME: the plotters are ready",
   "text": "Units loyal to the plotters in $NAME have left their barracks. The government is asking, urgently, where we stand."
+ },
+ "crisis_outbreak_start": {
+  "speaker": "un",
+  "title": "A new disease in $NAME",
+  "text": "Doctors in $NAME are reporting a fast-spreading fever that does not respond to treatment. The clinics are overwhelmed. If it is not contained in the next three months it will not stay in $NAME."
+ },
+ "crisis_outbreak_final": {
+  "speaker": "un",
+  "title": "$NAME: the outbreak peaks",
+  "text": "Cases in $NAME are doubling every week and the first ones have turned up across the border. What we do now decides whether this is contained or becomes everyone's problem."
+ },
+ "crisis_cyber_start": {
+  "speaker": "nsa",
+  "title": "Cyber attack on $NAME",
+  "text": "Hackers working for $B are inside the power grid and the banks of $NAME, one of our close partners. They have not pulled the plug yet. We think they are waiting for a political moment, and we have perhaps three months."
+ },
+ "crisis_cyber_final": {
+  "speaker": "nsa",
+  "title": "$NAME: the intruders move",
+  "text": "The operators from $B have started wiping systems in $NAME. A nationwide blackout could come any day. This is the moment to decide how we answer."
  }
 }

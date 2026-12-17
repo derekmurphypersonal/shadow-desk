@@ -253,6 +253,7 @@ func legacy_points() -> float:
 	pts += {"easy": -5.0, "normal": 0.0, "hard": 8.0}.get(difficulty, 0.0)
 	pts += float(stats.get("mandates_done", 0)) * 2.5
 	pts -= float(stats.get("pact_betrayals", 0)) * 4.0
+	pts += {"won": 4.0, "lost": -2.0}.get(String(stats.get("successor", "")), 0.0)
 	pts += float(stats.get("crises_won", 0)) * 1.0 - float(stats.get("crises_lost", 0)) * 1.5
 	if agenda != "strongman":
 		pts -= float(us.get("tyranny", 0.0)) * 0.2
@@ -279,6 +280,7 @@ const ACHIEVEMENTS := [
 	["for_life", "President for life", "Seize a third term and rule to its end."],
 	["restored", "The republic endures", "Bring tyranny from 40 or more back below 5 and finish your presidency."],
 	["crisis", "Cool head", "Bring 3 crises to a good end in one presidency."],
+	["torch", "Passing the torch", "See the successor you backed win the White House."],
 	["hotline", "On first-name terms", "Make 30 hotline calls in one presidency."],
 ]
 
@@ -313,6 +315,7 @@ func earned_achievements() -> Array:
 		"restored": served and float(stats.get("max_tyranny", 0.0)) >= 40.0 and float(us.get("tyranny", 0.0)) < 5.0,
 		"crisis": int(stats.get("crises_won", 0)) >= 3,
 		"hotline": int(stats.get("hotline", 0)) >= 30,
+		"torch": String(stats.get("successor", "")) == "won",
 	}
 	for a in ACHIEVEMENTS:
 		if checks.get(a[0], false):

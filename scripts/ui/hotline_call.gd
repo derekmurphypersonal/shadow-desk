@@ -172,7 +172,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if int(call["round"]) >= 2 and (k == KEY_ENTER or k == KEY_KP_ENTER or k == KEY_SPACE):
 			get_viewport().set_input_as_handled()
 			closed.emit(_result)
-		elif int(call["round"]) < 2 and k >= KEY_1 and k <= KEY_4:
+		elif int(call["round"]) < 2 and k >= KEY_1 and k <= KEY_6:
 			var opts := Hotline.options(call)
 			if k - KEY_1 < opts.size():
 				get_viewport().set_input_as_handled()

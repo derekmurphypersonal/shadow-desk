@@ -2189,5 +2189,355 @@
    }
   ],
   "art": "naval"
+ },
+ {
+  "id": "ai_treaty",
+  "speaker": "state",
+  "art": "tech",
+  "when": {
+   "after": "2029-01",
+   "chance": 0.25,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ]
+   ]
+  },
+  "title": "A treaty on military AI",
+  "text": "Beijing has quietly proposed limits on autonomous weapons: no machine gets to launch on its own. The Pentagon fears we would be tying our hands while others cheat.",
+  "choices": [
+   {
+    "label": "Negotiate it with Beijing",
+    "effects": [
+     [
+      "add",
+      "CHN",
+      "relation",
+      10
+     ],
+     [
+      "us",
+      "standing",
+      4
+     ],
+     [
+      "us",
+      "treaties",
+      1
+     ]
+    ],
+    "advisors": {
+     "state": 3,
+     "un": 3,
+     "defense": -3
+    }
+   },
+   {
+    "label": "Only among democracies",
+    "effects": [
+     [
+      "add",
+      "JPN",
+      "relation",
+      5
+     ],
+     [
+      "add",
+      "KOR",
+      "relation",
+      5
+     ],
+     [
+      "us",
+      "standing",
+      1
+     ]
+    ],
+    "advisors": {
+     "state": 1,
+     "nsa": 2
+    }
+   },
+   {
+    "label": "Refuse; we will not fall behind",
+    "effects": [
+     [
+      "us",
+      "standing",
+      -2
+     ]
+    ],
+    "advisors": {
+     "defense": 3,
+     "un": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "arctic_lanes",
+  "speaker": "defense",
+  "art": "naval",
+  "when": {
+   "after": "2029-01",
+   "chance": 0.2,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "active",
+     "RUS"
+    ]
+   ]
+  },
+  "title": "The Arctic opens",
+  "text": "For the first time a cargo fleet has crossed the top of the world in summer without an icebreaker. Moscow is claiming the route and stationing ships along it. Canada and Norway want to know where we stand.",
+  "choices": [
+   {
+    "label": "Send patrols with our allies ($2bn)",
+    "effects": [
+     [
+      "funds",
+      "defense",
+      -2
+     ],
+     [
+      "add",
+      "CAN",
+      "relation",
+      6
+     ],
+     [
+      "add",
+      "NOR",
+      "relation",
+      6
+     ],
+     [
+      "add",
+      "RUS",
+      "relation",
+      -8
+     ]
+    ],
+    "advisors": {
+     "defense": 3,
+     "nsa": 2,
+     "treasury": -1
+    }
+   },
+   {
+    "label": "Propose an Arctic council for the route",
+    "effects": [
+     [
+      "us",
+      "standing",
+      2
+     ],
+     [
+      "add",
+      "RUS",
+      "relation",
+      3
+     ]
+    ],
+    "advisors": {
+     "state": 3,
+     "un": 2
+    }
+   },
+   {
+    "label": "It is a long way from here",
+    "effects": [
+     [
+      "add",
+      "CAN",
+      "relation",
+      -5
+     ],
+     [
+      "add",
+      "NOR",
+      "relation",
+      -5
+     ]
+    ],
+    "advisors": {
+     "defense": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "lunar_base",
+  "speaker": "chief",
+  "art": "space",
+  "when": {
+   "after": "2029-06",
+   "chance": 0.2,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ]
+   ]
+  },
+  "title": "A race for the Moon's south pole",
+  "text": "Beijing has announced a crewed base at the lunar south pole within the decade. NASA says we can get there first, with money and a President who wants it.",
+  "choices": [
+   {
+    "label": "Go for it ($3bn)",
+    "effects": [
+     [
+      "funds",
+      "domestic",
+      -3
+     ],
+     [
+      "us",
+      "approval",
+      2
+     ],
+     [
+      "add",
+      "CHN",
+      "relation",
+      -5
+     ]
+    ],
+    "advisors": {
+     "chief": 3,
+     "treasury": -2
+    }
+   },
+   {
+    "label": "Build it with our allies",
+    "effects": [
+     [
+      "funds",
+      "domestic",
+      -1
+     ],
+     [
+      "add",
+      "JPN",
+      "relation",
+      6
+     ],
+     [
+      "us",
+      "standing",
+      2
+     ]
+    ],
+    "advisors": {
+     "state": 3
+    }
+   },
+   {
+    "label": "The money is needed on Earth",
+    "effects": [
+     [
+      "us",
+      "approval",
+      -1
+     ]
+    ],
+    "advisors": {
+     "treasury": 2,
+     "chief": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "chip_shortage",
+  "speaker": "treasury",
+  "art": "economy",
+  "when": {
+   "after": "2029-01",
+   "chance": 0.2,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "active",
+     "TWN"
+    ]
+   ]
+  },
+  "title": "The chip squeeze",
+  "text": "A fire at a Taiwanese plant has cut world chip supplies, and car and phone makers are idling lines. Industry wants emergency subsidies for factories at home. Taiwan wants us to say clearly that it is not alone.",
+  "choices": [
+   {
+    "label": "Subsidise factories at home ($2bn)",
+    "effects": [
+     [
+      "funds",
+      "domestic",
+      -2
+     ],
+     [
+      "us",
+      "approval",
+      2
+     ],
+     [
+      "add",
+      "TWN",
+      "relation",
+      -3
+     ]
+    ],
+    "advisors": {
+     "treasury": -1,
+     "chief": 3
+    }
+   },
+   {
+    "label": "Invest in Taiwan's recovery and say so",
+    "effects": [
+     [
+      "add",
+      "TWN",
+      "relation",
+      10
+     ],
+     [
+      "add",
+      "CHN",
+      "relation",
+      -8
+     ]
+    ],
+    "advisors": {
+     "state": 2,
+     "nsa": 2
+    }
+   },
+   {
+    "label": "Let markets sort it out",
+    "effects": [
+     [
+      "us",
+      "approval",
+      -2
+     ]
+    ],
+    "advisors": {
+     "treasury": 2,
+     "chief": -2
+    }
+   }
+  ]
  }
 ]

@@ -3188,5 +3188,498 @@
    }
   ],
   "minor": true
+ },
+ {
+  "id": "lame_duck",
+  "speaker": "chief",
+  "art": "domestic",
+  "when": {
+   "after": "1900-01",
+   "chance": 0.25,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "months_left",
+     "<=",
+     26
+    ],
+    [
+     "months_left",
+     ">=",
+     8
+    ]
+   ]
+  },
+  "title": "Congress smells a lame duck",
+  "text": "Committee chairs have stopped returning our calls. They think they can wait you out, and every bill you send is stuck. We need to remind them you are still the President.",
+  "choices": [
+   {
+    "label": "Take it to the country in a prime-time address",
+    "effects": [
+     [
+      "us",
+      "approval",
+      2
+     ],
+     [
+      "us",
+      "congress",
+      3
+     ],
+     [
+      "us",
+      "political_capital",
+      -5
+     ]
+    ],
+    "advisors": {
+     "chief": 3
+    }
+   },
+   {
+    "label": "Horse-trade: their projects for your votes (10 PC)",
+    "effects": [
+     [
+      "us",
+      "political_capital",
+      -10
+     ],
+     [
+      "us",
+      "congress",
+      8
+     ],
+     [
+      "us",
+      "scandal",
+      3
+     ]
+    ],
+    "advisors": {
+     "treasury": -2,
+     "chief": 2
+    }
+   },
+   {
+    "label": "Govern by executive order",
+    "effects": [
+     [
+      "us",
+      "congress",
+      -6
+     ],
+     [
+      "us",
+      "tyranny",
+      3
+     ],
+     [
+      "us",
+      "political_capital",
+      8
+     ]
+    ],
+    "advisors": {
+     "chief": -3,
+     "state": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "succession_open",
+  "speaker": "chief",
+  "art": "election",
+  "when": {
+   "after": "1900-01",
+   "chance": 0.35,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "months_left",
+     "<=",
+     30
+    ],
+    [
+     "months_left",
+     ">=",
+     14
+    ],
+    [
+     "no_flag",
+     "successor_vp"
+    ],
+    [
+     "no_flag",
+     "successor_gov"
+    ],
+    [
+     "no_flag",
+     "successor_open"
+    ]
+   ]
+  },
+  "title": "Who comes after you?",
+  "text": "The party is choosing its next nominee. Your Vice President is loyal and will run on your record. A popular governor is running against it. Both want your blessing, and whoever gets it will carry your name into the campaign.",
+  "choices": [
+   {
+    "label": "Endorse the Vice President",
+    "effects": [
+     [
+      "flag",
+      "successor_vp"
+     ],
+     [
+      "trust",
+      "chief",
+      3
+     ]
+    ],
+    "advisors": {
+     "chief": 2
+    }
+   },
+   {
+    "label": "Stay above the fight",
+    "effects": [
+     [
+      "flag",
+      "successor_open"
+     ],
+     [
+      "us",
+      "congress",
+      2
+     ]
+    ],
+    "advisors": {
+     "chief": -1
+    }
+   },
+   {
+    "label": "Back the governor, and a fresh start",
+    "effects": [
+     [
+      "flag",
+      "successor_gov"
+     ],
+     [
+      "us",
+      "congress",
+      4
+     ],
+     [
+      "us",
+      "approval",
+      -1
+     ]
+    ],
+    "advisors": {
+     "chief": -3,
+     "state": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "succession_trail",
+  "speaker": "chief",
+  "art": "election",
+  "when": {
+   "after": "1900-01",
+   "chance": 0.5,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "months_left",
+     "<=",
+     6
+    ],
+    [
+     "months_left",
+     ">=",
+     2
+    ],
+    [
+     "any_flag",
+     "successor_vp",
+     "successor_gov"
+    ]
+   ]
+  },
+  "title": "Your candidate asks for help",
+  "text": "The race to succeed you is close. Your candidate wants you on the trail in the swing states for the final weeks. Your people say it would help them and cost you time you do not have.",
+  "choices": [
+   {
+    "label": "Hit the trail (15 PC)",
+    "effects": [
+     [
+      "us",
+      "political_capital",
+      -15
+     ],
+     [
+      "flag",
+      "successor_campaigned"
+     ]
+    ],
+    "advisors": {
+     "chief": 3
+    }
+   },
+   {
+    "label": "One big rally, then back to work (5 PC)",
+    "effects": [
+     [
+      "us",
+      "political_capital",
+      -5
+     ],
+     [
+      "flag",
+      "successor_rally"
+     ]
+    ],
+    "advisors": {
+     "chief": 1
+    }
+   },
+   {
+    "label": "Stay in Washington and govern",
+    "effects": [
+     [
+      "us",
+      "approval",
+      1
+     ]
+    ],
+    "advisors": {
+     "chief": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "library_site",
+  "speaker": "chief",
+  "art": "domestic",
+  "when": {
+   "after": "1900-01",
+   "chance": 0.25,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "months_left",
+     "<=",
+     20
+    ]
+   ]
+  },
+  "title": "Where will your library stand?",
+  "text": "Three cities want your presidential library. Your home town has a hill picked out. A big donor has offered a riverfront site and a cheque. A state university wants it on campus, with a school of public policy attached.",
+  "choices": [
+   {
+    "label": "Your home town",
+    "effects": [
+     [
+      "us",
+      "approval",
+      1
+     ]
+    ],
+    "advisors": {
+     "chief": 2
+    }
+   },
+   {
+    "label": "The donor's riverfront, with the cheque",
+    "effects": [
+     [
+      "funds",
+      "domestic",
+      2
+     ],
+     [
+      "us",
+      "scandal",
+      6
+     ]
+    ],
+    "advisors": {
+     "treasury": 2,
+     "chief": -2
+    }
+   },
+   {
+    "label": "The university campus",
+    "effects": [
+     [
+      "us",
+      "standing",
+      1
+     ],
+     [
+      "us",
+      "congress",
+      1
+     ]
+    ],
+    "advisors": {
+     "state": 1,
+     "un": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "last_pardons",
+  "speaker": "chief",
+  "art": "domestic",
+  "when": {
+   "after": "1900-01",
+   "chance": 0.6,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "months_left",
+     "<=",
+     3
+    ],
+    [
+     "months_left",
+     ">=",
+     1
+    ]
+   ]
+  },
+  "title": "The last pardons",
+  "text": "The pardon list is on your desk. The Justice Department has reviewed hundreds of clemency petitions. One name is not on its list: an old friend and donor, convicted of fraud, who has asked you personally.",
+  "choices": [
+   {
+    "label": "Sign the reviewed list only",
+    "effects": [
+     [
+      "us",
+      "approval",
+      1
+     ]
+    ],
+    "advisors": {
+     "chief": 2
+    }
+   },
+   {
+    "label": "Add your old friend to it",
+    "effects": [
+     [
+      "us",
+      "scandal",
+      15
+     ],
+     [
+      "us",
+      "approval",
+      -2
+     ]
+    ],
+    "advisors": {
+     "chief": -3
+    }
+   },
+   {
+    "label": "Sign nothing; leave it to your successor",
+    "effects": [],
+    "advisors": {}
+   }
+  ]
+ },
+ {
+  "id": "farewell_address",
+  "speaker": "chief",
+  "art": "domestic",
+  "when": {
+   "after": "1900-01",
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "months_left",
+     "<=",
+     1
+    ]
+   ]
+  },
+  "title": "Your farewell address",
+  "text": "The networks have given you twenty minutes tonight. It is the last time the country will listen to you as its President. The speechwriters have three drafts and need to know which one is yours.",
+  "choices": [
+   {
+    "label": "Warn the country about the dangers abroad",
+    "effects": [
+     [
+      "us",
+      "standing",
+      3
+     ]
+    ],
+    "advisors": {
+     "nsa": 3,
+     "defense": 2
+    }
+   },
+   {
+    "label": "Speak to a divided country about what it shares",
+    "effects": [
+     [
+      "us",
+      "approval",
+      3
+     ]
+    ],
+    "advisors": {
+     "chief": 3
+    }
+   },
+   {
+    "label": "Defend your record, line by line",
+    "effects": [
+     [
+      "us",
+      "approval",
+      1
+     ],
+     [
+      "us",
+      "congress",
+      -2
+     ]
+    ],
+    "advisors": {
+     "chief": -1
+    }
+   }
+  ]
  }
 ]

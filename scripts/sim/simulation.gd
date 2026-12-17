@@ -558,7 +558,7 @@ static func _elections(s: GameState) -> void:
 		if s.us.get("third_term", false):
 			trigger_ending(s, "dictator", "You ruled without elections to the end, then handed power to a chosen successor. Tyranny %d, approval %d%%." % [int(Power.tyranny(s)), int(s.us["approval"])])
 		else:
-			trigger_ending(s, "retired", "Your second term is over. You leave office with %d%% approval." % int(s.us["approval"]))
+			trigger_ending(s, "retired", "Your second term is over. You leave office with %d%% approval.%s" % [int(s.us["approval"]), succession(s)])
 		return
 	s.next_election_turn += 48
 	s.stats["term"] = int(s.stats.get("term", 0)) + 1
@@ -578,6 +578,29 @@ static func _elections(s: GameState) -> void:
 		"voice": {"title": "Election night: you win", "text": "Congratulations, Mr. President. You have a second term. The panel's verdict on your first is on your desk.", "vars": {}},
 		"text": "With %.1f%% of the vote, you have a second term. The panel's verdict on your first: approval %d%%, %d treaties, %d active wars, agenda score %d." % [vote, int(s.us["approval"]), int(s.us["treaties"]), s.wars.size(), int(s.agenda_score())],
 		"choices": [{"label": "Begin the second term", "effects": [], "advisors": {}}]})
+
+
+## Who follows you, if you picked a side (see the succession events). Returns a sentence for the
+## ending, and records the result for the grade and the Presidential Library.
+static func succession(s: GameState) -> String:
+	var pick := "vp" if s.flags.has("successor_vp") else ("gov" if s.flags.has("successor_gov") else "")
+	if pick == "":
+		return ""
+	var who := "Your Vice President" if pick == "vp" else "The governor you backed"
+	var vote := float(s.us["approval"]) - 6.0 + s.rng.randf_range(-6.0, 6.0)   # voters tire of a party after eight years
+	if s.flags.has("successor_campaigned"):
+		vote += 5.0
+	elif s.flags.has("successor_rally"):
+		vote += 2.0
+	if pick == "gov":
+		vote += 3.0      # a fresh face carries less of your baggage
+	var won := vote >= 50.0
+	s.stats["successor"] = "won" if won else "lost"
+	if won:
+		s.add_log("ELECTION: %s wins the White House." % who, "headline")
+		return " %s wins the race to succeed you." % who
+	s.add_log("ELECTION: %s loses the race to succeed you." % who, "headline")
+	return " %s loses the race to succeed you." % who
 
 
 static func trigger_ending(s: GameState, kind: String, text: String) -> void:

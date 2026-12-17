@@ -3,6 +3,7 @@
 import json, sys
 OPS = {"add","set","mul","us","funds","war","end_war","civil_war","deploy","withdraw","regime","budget_base","sanction","rename",
        "split","bloc_all","trust","log","chance","start_op","flag","pact","betray"}
+KNOWN_COND = {"stat","active","at_war","civil_war","us","self","self_state","not_state","state","self_region","system","flag","no_flag","any_flag","term","months_left"}
 ADV = {"chief","state","defense","treasury","nsa","cia","un"}
 bad = 0
 for scen in ["classic_1990", "modern_2026"]:
@@ -26,6 +27,7 @@ for scen in ["classic_1990", "modern_2026"]:
             for a in c.get("advisors", {}):
                 if a not in ADV: print(scen, ev["id"], "unknown advisor", a); bad += 1
         for cnd in ev.get("when", {}).get("if", []) + ev.get("if", []):
+            if cnd[0] not in KNOWN_COND: print(scen, ev["id"], "unknown condition", cnd); bad += 1
             if cnd[0] in ("stat","active","at_war","civil_war") and cnd[1] not in countries:
                 print(scen, ev["id"], "unknown country in condition", cnd); bad += 1
     print(scen, len(evs), "events")

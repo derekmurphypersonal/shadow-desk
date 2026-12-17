@@ -2305,5 +2305,381 @@
    }
   ],
   "art": "diplomacy"
+ },
+ {
+  "id": "peace_dividend",
+  "speaker": "treasury",
+  "art": "economy",
+  "when": {
+   "after": "1993-01",
+   "chance": 0.25,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ]
+   ]
+  },
+  "title": "The peace dividend",
+  "text": "With the Cold War over, Congress wants deep cuts to defence and the money spent at home. The Pentagon says the world is no safer, only more confusing.",
+  "choices": [
+   {
+    "label": "Cut deep and spend it at home",
+    "effects": [
+     [
+      "funds",
+      "defense",
+      -3
+     ],
+     [
+      "funds",
+      "domestic",
+      3
+     ],
+     [
+      "us",
+      "approval",
+      2
+     ]
+    ],
+    "advisors": {
+     "treasury": 3,
+     "chief": 2,
+     "defense": -4
+    }
+   },
+   {
+    "label": "Trim, and move the savings to intelligence",
+    "effects": [
+     [
+      "funds",
+      "defense",
+      -1
+     ],
+     [
+      "funds",
+      "covert",
+      1
+     ]
+    ],
+    "advisors": {
+     "cia": 3,
+     "defense": -1
+    }
+   },
+   {
+    "label": "Hold the line on defence",
+    "effects": [
+     [
+      "us",
+      "approval",
+      -1
+     ]
+    ],
+    "advisors": {
+     "defense": 3,
+     "treasury": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "info_highway",
+  "speaker": "treasury",
+  "art": "tech",
+  "when": {
+   "after": "1993-06",
+   "chance": 0.2,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ]
+   ]
+  },
+  "title": "The information superhighway",
+  "text": "Universities and a handful of start-ups are wiring the country together. They want federal money to bring the network to every school and library, and they say whoever builds it first will own the next century.",
+  "choices": [
+   {
+    "label": "Fund a national network ($2bn)",
+    "effects": [
+     [
+      "funds",
+      "domestic",
+      -2
+     ],
+     [
+      "us",
+      "approval",
+      2
+     ],
+     [
+      "us",
+      "standing",
+      1
+     ]
+    ],
+    "advisors": {
+     "treasury": -1,
+     "chief": 3
+    }
+   },
+   {
+    "label": "Let the market build it",
+    "effects": [
+     [
+      "us",
+      "congress",
+      2
+     ]
+    ],
+    "advisors": {
+     "treasury": 2
+    }
+   },
+   {
+    "label": "Not a priority",
+    "effects": [],
+    "advisors": {
+     "chief": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "nato_door",
+  "speaker": "state",
+  "art": "diplomacy",
+  "when": {
+   "after": "1993-03",
+   "chance": 0.25,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "active",
+     "POL"
+    ],
+    [
+     "stat",
+     "POL",
+     "relation",
+     ">",
+     20
+    ]
+   ]
+  },
+  "title": "Eastern Europe knocks on the door",
+  "text": "Poland and Hungary want to join the Western alliance while Moscow is too weak to stop them. Moscow says it would be a betrayal of everything promised at the end of the Cold War.",
+  "choices": [
+   {
+    "label": "Open the door: a defence pact with Poland",
+    "effects": [
+     [
+      "pact",
+      "POL",
+      true
+     ],
+     [
+      "add",
+      "POL",
+      "relation",
+      15
+     ],
+     [
+      "add",
+      "HUN",
+      "relation",
+      8
+     ],
+     [
+      "add",
+      "RUS",
+      "relation",
+      -15
+     ],
+     [
+      "add",
+      "SUN",
+      "relation",
+      -15
+     ]
+    ],
+    "advisors": {
+     "state": 2,
+     "defense": 3,
+     "nsa": 1
+    }
+   },
+   {
+    "label": "A partnership short of membership",
+    "effects": [
+     [
+      "add",
+      "POL",
+      "relation",
+      6
+     ],
+     [
+      "add",
+      "HUN",
+      "relation",
+      6
+     ],
+     [
+      "add",
+      "RUS",
+      "relation",
+      -3
+     ]
+    ],
+    "advisors": {
+     "state": 3,
+     "un": 1
+    }
+   },
+   {
+    "label": "Not now; Moscow is fragile",
+    "effects": [
+     [
+      "add",
+      "POL",
+      "relation",
+      -8
+     ],
+     [
+      "add",
+      "RUS",
+      "relation",
+      5
+     ],
+     [
+      "add",
+      "SUN",
+      "relation",
+      5
+     ]
+    ],
+    "advisors": {
+     "defense": -2,
+     "chief": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "pyongyang_hunger",
+  "speaker": "cia",
+  "art": "famine",
+  "when": {
+   "after": "1994-06",
+   "chance": 0.2,
+   "if": [
+    [
+     "term",
+     ">=",
+     2
+    ],
+    [
+     "active",
+     "PRK"
+    ],
+    [
+     "stat",
+     "PRK",
+     "hunger",
+     ">",
+     30
+    ]
+   ]
+  },
+  "title": "Hunger in the North",
+  "text": "Floods have ruined the harvest in North Korea and the regime is quietly asking for food. Some of us see a chance to trade grain for a freeze on its weapons work.",
+  "choices": [
+   {
+    "label": "Food for a freeze ($1bn)",
+    "effects": [
+     [
+      "funds",
+      "aid",
+      -1
+     ],
+     [
+      "add",
+      "PRK",
+      "hunger",
+      -10
+     ],
+     [
+      "add",
+      "PRK",
+      "ambition",
+      -8
+     ],
+     [
+      "add",
+      "PRK",
+      "relation",
+      10
+     ],
+     [
+      "us",
+      "approval",
+      -1
+     ]
+    ],
+    "advisors": {
+     "state": 3,
+     "un": 2,
+     "nsa": -2
+    }
+   },
+   {
+    "label": "Send food through the UN, no strings",
+    "effects": [
+     [
+      "add",
+      "PRK",
+      "hunger",
+      -6
+     ],
+     [
+      "us",
+      "standing",
+      2
+     ]
+    ],
+    "advisors": {
+     "un": 3,
+     "cia": -1
+    }
+   },
+   {
+    "label": "Let the regime feel it",
+    "effects": [
+     [
+      "add",
+      "PRK",
+      "stability",
+      -8
+     ],
+     [
+      "add",
+      "PRK",
+      "ambition",
+      4
+     ]
+    ],
+    "advisors": {
+     "nsa": 2,
+     "un": -3
+    }
+   }
+  ]
  }
 ]

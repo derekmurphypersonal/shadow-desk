@@ -16,12 +16,14 @@ const OPENINGS := [
 	{"id": "respect", "label": "Open with respect", "hint": "Praise their country and their standing."},
 	{"id": "direct", "label": "Get straight to business", "hint": "No ceremony. Say what you want."},
 	{"id": "pressure", "label": "Lean on them", "hint": "Remind them what Washington can do."},
+	{"id": "history", "label": "Recall what our countries share", "hint": "Old ties, old debts. Lands best with friends."},
 ]
 const OFFERS := [
 	{"id": "trade", "label": "Offer better access to US markets", "hint": "Economic carrot. Pulls them away from rivals."},
 	{"id": "security", "label": "Offer security assurances", "hint": "Worth most to the nervous and the threatened."},
 	{"id": "listen", "label": "Ask for nothing and listen", "hint": "Small gain, and you learn how they really stand."},
 	{"id": "warn", "label": "Warn them off their current course", "hint": "Can cool an ambitious regime. Can also backfire."},
+	{"id": "aid", "label": "Offer economic help, quietly", "hint": "Costs some aid money. Worth most to a country in trouble."},
 ]
 ## How each line lands with each temperament: -2 badly … +2 very well.
 const FIT := {
@@ -32,48 +34,60 @@ const FIT := {
 	"security": {"proud": -1, "cornered": 2, "warm": 1, "pragmatic": 0, "hostile": -2, "cautious": 2},
 	"listen": {"proud": 1, "cornered": 0, "warm": 1, "pragmatic": 0, "hostile": 1, "cautious": 1},
 	"warn": {"proud": -2, "cornered": 1, "warm": -1, "pragmatic": 0, "hostile": -1, "cautious": 1},
+	"history": {"proud": 1, "cornered": 0, "warm": 2, "pragmatic": -1, "hostile": -1, "cautious": 1},
+	"aid": {"proud": -1, "cornered": 2, "warm": 1, "pragmatic": 1, "hostile": 0, "cautious": 1},
 }
 const REPLIES := {
 	"respect": {
-		1: ["You honour us. It has been some time since Washington spoke to us this way.", "Kind words. My people will be glad to hear them repeated in public."],
-		0: ["Thank you. We have heard fine words from Washington before.", "Courteous. Now, why are you really calling?"],
-		-1: ["Flattery is what one offers when one has nothing else.", "Spare me the ceremony."],
+		1: ["You honour us. It has been some time since Washington spoke to us this way.", "Kind words. My people will be glad to hear them repeated in public.", "That is gracious. I will remember that you said it."],
+		0: ["Thank you. We have heard fine words from Washington before.", "Courteous. Now, why are you really calling?", "You are very polite. My ministers will want to know what it costs."],
+		-1: ["Flattery is what one offers when one has nothing else.", "Spare me the ceremony.", "We are not children to be praised into agreement."],
 	},
 	"direct": {
-		1: ["Good. I prefer a leader who does not waste my afternoon.", "Then let us talk as two people with work to do."],
-		0: ["Very well. Go on.", "You are in a hurry. I am listening."],
-		-1: ["You speak to me as if to a clerk.", "In my country we greet a guest before we bargain with him."],
+		1: ["Good. I prefer a leader who does not waste my afternoon.", "Then let us talk as two people with work to do.", "Finally, someone who reads the briefing before the call."],
+		0: ["Very well. Go on.", "You are in a hurry. I am listening.", "Straight to it, then. Continue."],
+		-1: ["You speak to me as if to a clerk.", "In my country we greet a guest before we bargain with him.", "Is this how Washington makes friends now?"],
 	},
 	"pressure": {
-		1: ["I understand you. There is no need to say more.", "We are not looking for a quarrel with the United States."],
-		0: ["I have been threatened by larger men than you.", "Noted. Is there more?"],
-		-1: ["You forget yourself. This is a sovereign nation.", "Threats, on the first call. My generals will enjoy hearing of it."],
+		1: ["I understand you. There is no need to say more.", "We are not looking for a quarrel with the United States.", "Let us keep this between us, and calm."],
+		0: ["I have been threatened by larger men than you.", "Noted. Is there more?", "We have weathered pressure before."],
+		-1: ["You forget yourself. This is a sovereign nation.", "Threats, on the first call. My generals will enjoy hearing of it.", "Say that again and I will read it to my parliament."],
+	},
+	"history": {
+		1: ["Yes. My father spoke of those years. We have not forgotten.", "That is true, and it is good to hear an American say it.", "Old friends should not need reminding. But thank you."],
+		0: ["History is history. We live in the present.", "That was a long time ago.", "Perhaps. Many things were shared, and some were taken."],
+		-1: ["Do not tell me about our history. I know it better than you.", "Your version of that history is not ours.", "Sentiment. You must want something very large."],
+	},
+	"aid": {
+		1: ["That would help my people more than you know. Thank you.", "We accept, and we will not forget who offered first.", "Quietly is the right way. My cabinet will be grateful."],
+		0: ["We will look at the terms.", "Help with strings is a rope. Let us see the strings.", "My finance minister will call your Treasury."],
+		-1: ["We do not need your charity.", "Keep your money. It always comes with a lecture.", "We are not a beggar at your door."],
 	},
 	"trade": {
-		1: ["Now that is worth a conversation. My finance minister will call yours.", "Markets, not speeches. Yes. We can work with that."],
-		0: ["Perhaps. Your Congress has promised such things before.", "We will study it."],
-		-1: ["We are not for sale.", "You think everything has a price. It is your national weakness."],
+		1: ["Now that is worth a conversation. My finance minister will call yours.", "Markets, not speeches. Yes. We can work with that.", "Our exporters will be very pleased. So will I."],
+		0: ["Perhaps. Your Congress has promised such things before.", "We will study it.", "Tariffs come and go with your elections."],
+		-1: ["We are not for sale.", "You think everything has a price. It is your national weakness.", "Our partners in the east offer more, and lecture less."],
 	},
 	"security": {
-		1: ["If you mean it, it changes a great deal for us.", "My neighbours will think twice. Thank you."],
-		0: ["An assurance is a word. We will see what stands behind it.", "We will consider what that is worth."],
-		-1: ["We need no protector, and we did not ask for one.", "Your assurances have a way of arriving with soldiers."],
+		1: ["If you mean it, it changes a great deal for us.", "My neighbours will think twice. Thank you.", "I will sleep better tonight. That is not a small thing."],
+		0: ["An assurance is a word. We will see what stands behind it.", "We will consider what that is worth.", "Others have promised. Show us."],
+		-1: ["We need no protector, and we did not ask for one.", "Your assurances have a way of arriving with soldiers.", "We defend ourselves. We always have."],
 	},
 	"listen": {
-		1: ["Then I will be frank with you, as you have been patient with me.", "It is rare to be asked. Let me tell you how it looks from here."],
-		0: ["There is not much to say. But thank you for asking.", "We watch, and we wait. As you do."],
-		-1: ["You called to say nothing? My time is not free.", "If you have no proposal, we have no business."],
+		1: ["Then I will be frank with you, as you have been patient with me.", "It is rare to be asked. Let me tell you how it looks from here.", "Since you ask: we are more worried than we say in public."],
+		0: ["There is not much to say. But thank you for asking.", "We watch, and we wait. As you do.", "Things are as they appear. Mostly."],
+		-1: ["You called to say nothing? My time is not free.", "If you have no proposal, we have no business.", "I did not take this call to be interviewed."],
 	},
 	"warn": {
-		1: ["I hear you. We will not give you cause.", "It will be reconsidered. You have my word."],
-		0: ["We will do what our interests require.", "Your concern is noted."],
-		-1: ["Do not lecture me about my own region.", "You have just made my hardliners very happy."],
+		1: ["I hear you. We will not give you cause.", "It will be reconsidered. You have my word.", "Understood. There will be no surprises from us."],
+		0: ["We will do what our interests require.", "Your concern is noted.", "We have heard warnings before. Some were right."],
+		-1: ["Do not lecture me about my own region.", "You have just made my hardliners very happy.", "Every warning from Washington makes me more popular at home."],
 	},
 }
 const CLOSERS := {
-	"good": ["Call again. My door is open.", "This was useful. We should not leave it so long."],
-	"fair": ["We will be in touch through the usual channels.", "Good day, then."],
-	"bad": ["I think we are finished here.", "Next time, send your ambassador."],
+	"good": ["Call again. My door is open.", "This was useful. We should not leave it so long.", "My regards to your family, Mr. President."],
+	"fair": ["We will be in touch through the usual channels.", "Good day, then.", "Our ambassadors will continue the conversation."],
+	"bad": ["I think we are finished here.", "Next time, send your ambassador.", "The line is poor today. Goodbye."],
 }
 
 
@@ -167,6 +181,15 @@ static func finish(s: GameState, call: Dictionary) -> String:
 		"listen":
 			d["intel_until"] = maxi(int(d.get("intel_until", -1)), s.turn + 3)
 			extra = " You learn how they really stand: clear figures for three months."
+		"aid":
+			var cost := 0.5 * s.cost_scale()
+			s.us["funds"]["aid"] = maxf(0.0, float(s.us["funds"]["aid"]) - cost)
+			if offer_fit >= 1:
+				d["hunger"] = clampf(float(d["hunger"]) - 4.0, 0.0, 100.0)
+				d["stability"] = clampf(float(d["stability"]) + 2.0, 0.0, 100.0)
+				extra = " The help is welcome: hunger −4, stability +2 ($%.1fbn of aid)." % cost
+			else:
+				extra = " They take the money ($%.1fbn of aid) and little else changes." % cost
 		"warn":
 			if offer_fit >= 1:
 				d["ambition"] = clampf(float(d["ambition"]) - 6.0, 0.0, 100.0)

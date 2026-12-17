@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.0 (2026-12-17)
+
+More to play in a second term, and more variety everywhere.
+
+- A second term with its own story. Fourteen hand-written, voiced briefings that only appear once you have been re-elected.
+  - In both eras: Congress smells a lame duck; the race to succeed you (endorse your Vice President, back a rival governor, or stay out), and a late plea from your candidate to campaign for them; where your presidential library will stand; the last pardons; and your farewell address.
+  - 1990 Classic: the peace dividend, the information superhighway, Eastern Europe knocking on NATO's door, and hunger in North Korea.
+  - 2026 Modern: a treaty on military AI, the Arctic shipping route, a race for the Moon's south pole, and a world chip squeeze.
+- The succession is settled when you leave office. If you backed a successor, the ending says whether they win; it depends on your approval, on whether you campaigned for them, and on voters' fatigue with a party after eight years. It counts toward history's grade, and a new achievement, Passing the torch, rewards a win.
+- Two new kinds of crisis: an outbreak of a new disease (both eras) and a cyber attack by a rival power on a close partner's networks (2026 only). Each has its own voiced opening and final briefings, its own helping actions and real outcomes.
+- Hotline calls have a fourth opening (recall what our countries share) and a fifth offer (economic help, which costs some aid money), and every exchange has three possible replies instead of two, so calls repeat far less. Keys 1 to 5 pick a line.
+- Advisors have more to say when they argue: five lines for and three against per seat, all voiced (56 in all).
+- Events can now check the term (`["term", ">=", 2]`), the months left in office (`["months_left", "<=", 6]`) and whether any of several flags is set (`["any_flag", "a", "b"]`). The event validator rejects unknown conditions.
+
 ## 1.6.1 (2026-12-17)
 
 Tuning and tidying after 1.6.

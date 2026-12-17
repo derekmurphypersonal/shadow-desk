@@ -289,6 +289,20 @@ static func conditions_met(s: GameState, conds: Array, ctx: String) -> bool:
 			"flag":
 				if not s.flags.has(String(cnd[1])):
 					return false
+			"any_flag":
+				var hit := false
+				for f in cnd.slice(1):
+					if s.flags.has(String(f)):
+						hit = true
+				if not hit:
+					return false
+			"term":
+				# 1 in the first term, 2 once re-elected.
+				if not _cmp(float(s.elections_won + 1), cnd[1], float(cnd[2])):
+					return false
+			"months_left":
+				if not _cmp(float(s.end_turn - s.turn), cnd[1], float(cnd[2])):
+					return false
 			"no_flag":
 				if s.flags.has(String(cnd[1])):
 					return false

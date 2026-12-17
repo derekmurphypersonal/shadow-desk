@@ -38,6 +38,7 @@ Everything about the world lives in JSON under `data/scenarios/`. Copy a scenari
 - **Speaker:** `chief`, `state`, `defense`, `treasury`, `nsa`, `cia`, `un`. That advisor's portrait and voice present the card.
 - **Advisors:** trust change for each advisor when the choice is picked; shown to the player as For/Against.
 - **Systems:** `"system": "cyber"` limits an event to scenarios with that system.
+- **Conditions** (in `"if"`): `["stat", ISO, field, op, value]`, `["active", ISO]`, `["at_war", ISO]`, `["civil_war", ISO]`, `["us", field, op, value]`, `["flag", name]`, `["no_flag", name]`, `["any_flag", name, name, ...]`, `["term", op, n]` (1 in the first term, 2 once re-elected), `["months_left", op, n]` (months until the presidency ends), plus `self`, `self_state`, `state`, `not_state` and `self_region` for templates. `tests/validate_events.py` rejects anything else.
 
 ### Conditions (`if`)
 

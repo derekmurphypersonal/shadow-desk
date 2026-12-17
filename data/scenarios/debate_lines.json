@@ -1,30 +1,100 @@
 {
  "chief": {
-  "for": ["The voters will understand this one.", "Keep it simple and keep it cheap. This does both.", "This plays well at home. Take it."],
-  "against": ["That will hurt you at home.", "Congress will make you pay for that one."]
+  "for": [
+   "The voters will understand this one.",
+   "Keep it simple and keep it cheap. This does both.",
+   "This plays well at home. Take it.",
+   "Nobody ever lost an election doing this.",
+   "This is the one I can sell on the Sunday shows."
+  ],
+  "against": [
+   "That will hurt you at home.",
+   "Congress will make you pay for that one.",
+   "The papers will crucify us for that."
+  ]
  },
  "state": {
-  "for": ["Give diplomacy a chance before we close any doors.", "This keeps our friends with us. Take it.", "Talk first. The other options will still be there tomorrow."],
-  "against": ["That will cost us friends we are going to need.", "We would be alone on that."]
+  "for": [
+   "Give diplomacy a chance before we close any doors.",
+   "This keeps our friends with us. Take it.",
+   "Talk first. The other options will still be there tomorrow.",
+   "Our allies are asking us to do exactly this.",
+   "This keeps the door open, and that is what we need."
+  ],
+  "against": [
+   "That will cost us friends we are going to need.",
+   "We would be alone on that.",
+   "That burns bridges we spent years building."
+  ]
  },
  "defense": {
-  "for": ["Strength now saves lives later. Do it.", "We have the forces in place. Give the order.", "Hesitate, and they will read it as weakness."],
-  "against": ["That leaves our people exposed.", "It looks weak, and our rivals will notice."]
+  "for": [
+   "Strength now saves lives later. Do it.",
+   "We have the forces in place. Give the order.",
+   "Hesitate, and they will read it as weakness.",
+   "My commanders are ready. This is the right call.",
+   "Deterrence only works if they believe us. Do this."
+  ],
+  "against": [
+   "That leaves our people exposed.",
+   "It looks weak, and our rivals will notice.",
+   "You would be asking our troops to carry the risk."
+  ]
  },
  "treasury": {
-  "for": ["This is the option we can afford.", "The markets will thank you for it.", "Watch the cost. This one pays for itself."],
-  "against": ["We cannot afford it.", "That is money we do not have."]
+  "for": [
+   "This is the option we can afford.",
+   "The markets will thank you for it.",
+   "Watch the cost. This one pays for itself.",
+   "This is the responsible choice for the budget.",
+   "Cheap, quick, and it does not spook the markets."
+  ],
+  "against": [
+   "We cannot afford it.",
+   "That is money we do not have.",
+   "The bond markets will not like that one bit."
+  ]
  },
  "nsa": {
-  "for": ["This is the move that protects us.", "The risk is manageable. I would take it.", "Every day we wait, the threat grows. Act."],
-  "against": ["That invites the next attack.", "It leaves the threat exactly where it is."]
+  "for": [
+   "This is the move that protects us.",
+   "The risk is manageable. I would take it.",
+   "Every day we wait, the threat grows. Act.",
+   "This is the option that keeps Americans safe.",
+   "Better to act now than explain later why we didn't."
+  ],
+  "against": [
+   "That invites the next attack.",
+   "It leaves the threat exactly where it is.",
+   "That is how surprises happen."
+  ]
  },
  "cia": {
-  "for": ["My people can make this work, quietly.", "We know more than they think we do. Use it.", "Trust the intelligence on this one."],
-  "against": ["If that leaks, and it will, we own it.", "We would be acting blind."]
+  "for": [
+   "My people can make this work, quietly.",
+   "We know more than they think we do. Use it.",
+   "Trust the intelligence on this one.",
+   "We have the sources to back this up.",
+   "Quiet and deniable. That is how this should be done."
+  ],
+  "against": [
+   "If that leaks, and it will, we own it.",
+   "We would be acting blind.",
+   "Our sources say that will not work."
+  ]
  },
  "un": {
-  "for": ["The world will stand with us on this.", "Do this and we keep the moral high ground.", "The Council is watching. Lead."],
-  "against": ["The world will not forgive that.", "That isolates us."]
+  "for": [
+   "The world will stand with us on this.",
+   "Do this and we keep the moral high ground.",
+   "The Council is watching. Lead.",
+   "This is what the rest of the world expects of us.",
+   "Do this and we will have the votes in New York."
+  ],
+  "against": [
+   "The world will not forgive that.",
+   "That isolates us.",
+   "We would lose the General Assembly over that."
+  ]
  }
 }

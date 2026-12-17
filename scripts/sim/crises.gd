@@ -24,6 +24,8 @@ const KINDS := {
 	"breakout": {"clock": 4, "speaker": "cia", "art": "nuclear", "short": "%s races for the bomb"},
 	"famine": {"clock": 3, "speaker": "un", "art": "famine", "short": "Famine in %s"},
 	"coup": {"clock": 3, "speaker": "cia", "art": "covert", "short": "Coup plot in %s"},
+	"outbreak": {"clock": 3, "speaker": "un", "art": "health", "short": "Outbreak in %s"},
+	"cyber": {"clock": 3, "speaker": "nsa", "art": "tech", "short": "Cyber attack on %s", "system": "cyber"},
 }
 ## What strengthens your hand: kind -> {action id -> [points, "iso" | "iso2"]}. Once a month each.
 const HELPS := {
@@ -32,6 +34,8 @@ const HELPS := {
 	"breakout": {"sanction": [12, "iso"], "cyber": [15, "iso"], "envoy": [8, "iso"], "op_covert": [8, "iso"], "strike": [18, "iso"], "op_air": [20, "iso"]},
 	"famine": {"aid": [15, "iso"], "op_aid": [25, "iso"], "envoy": [3, "iso"]},
 	"coup": {"aid": [8, "iso"], "envoy": [8, "iso"], "deploy": [20, "iso"], "arms": [6, "iso"], "pact": [15, "iso"]},
+	"outbreak": {"aid": [10, "iso"], "op_aid": [15, "iso"], "envoy": [5, "iso"], "deploy": [8, "iso"]},
+	"cyber": {"cyber": [20, "iso2"], "sanction": [12, "iso2"], "envoy": [8, "iso"], "op_influence": [6, "iso"], "arms": [5, "iso"]},
 }
 const START_CHOICES := {
 	"hostage": ["Take personal charge of the negotiation", "Leave it to the State Department", "Say nothing and wait"],
@@ -39,6 +43,8 @@ const START_CHOICES := {
 	"breakout": ["Make stopping it your personal priority", "Hand it to the intelligence community", "Wait for better evidence"],
 	"famine": ["Lead the relief effort yourself", "Leave it to the aid agencies", "Wait for the UN appeal"],
 	"coup": ["Phone the government and promise support", "Have the station chief keep watch", "Stay out of their politics"],
+	"outbreak": ["Send our best epidemic teams now", "Fund the international response", "Watch the case numbers"],
+	"cyber": ["Put our cyber command at their disposal", "Share what our agencies can see", "Let them handle their own networks"],
 }
 
 
@@ -189,7 +195,12 @@ static func _maybe_start(s: GameState, map_data: Dictionary) -> void:
 	var options := _candidates(s, map_data)
 	if options.is_empty():
 		return
-	var kinds := options.keys()
+	var kinds: Array = []
+	for k in options.keys():
+		if not KINDS[k].has("system") or s.has_system(String(KINDS[k]["system"])):
+			kinds.append(k)
+	if kinds.is_empty():
+		return
 	kinds.sort()
 	var kind: String = kinds[s.rng.randi_range(0, kinds.size() - 1)]
 	var pick: Array = options[kind][s.rng.randi_range(0, options[kind].size() - 1)]
@@ -215,6 +226,14 @@ static func _candidates(s: GameState, map_data: Dictionary) -> Dictionary:
 			_push(out, "famine", [iso, ""])
 		if rel >= 30.0 and float(d["stability"]) < 40.0 and not d.get("civil_war", false):
 			_push(out, "coup", [iso, ""])
+		if float(d["hunger"]) > 40.0 and float(d["pop"]) > 15.0 and float(d["stability"]) < 55.0 and rel > -40.0:
+			_push(out, "outbreak", [iso, ""])
+		if s.has_system("cyber") and rel >= 30.0 and float(d["gdp"]) > 150.0 * s.cost_scale():
+			for b in s.scenario["blocs"].values():
+				var lead := String(b.get("leader", ""))
+				if lead != "" and lead != "USA" and s.is_active(lead) and not busy.has(lead) and float(s.c(lead)["relation"]) < -15.0:
+					_push(out, "cyber", [iso, lead])
+					break
 		if rel >= 25.0 and not s.us["troops"].has(iso):
 			for n in s.neighbors_of(iso, map_data):
 				if not s.is_active(n) or s.at_war(n) or busy.has(n):
@@ -293,6 +312,18 @@ static func _final_card(s: GameState, c: Dictionary) -> void:
 				{"label": "Fly in support for the government ($1bn)", "effects": [["funds", "defense", -1], ["crisis", 24]], "advisors": {"defense": 3, "nsa": 2, "treasury": -1}},
 				{"label": "Stay out of it", "effects": [], "advisors": {"cia": -3, "state": -2, "chief": 1}},
 			]
+		"outbreak":
+			choices = [
+				{"label": "Fly in field hospitals ($2bn)", "effects": [["funds", "defense", -2], ["crisis", 32]], "advisors": {"un": 3, "defense": 1, "treasury": -2}},
+				{"label": "Back a vaccine push with allies", "effects": [["chance", 0.5, [["crisis", 36], ["us", "standing", 2]], [["crisis", 4]]]], "advisors": {"un": 2, "state": 2}},
+				{"label": "Seal travel from the region", "effects": [["crisis", 10], ["add", "$C", "relation", -10], ["us", "approval", 1]], "advisors": {"chief": 2, "un": -3}},
+			]
+		"cyber":
+			choices = [
+				{"label": "Hit back at their servers", "effects": [["chance", 0.55, [["crisis", 36]], [["crisis", -16], ["us", "scandal", 6]]]], "advisors": {"nsa": 3, "cia": 2, "state": -2}},
+				{"label": "Name and shame them, with sanctions", "effects": [["crisis", 24], ["add", String(c["iso2"]), "relation", -10]], "advisors": {"state": 2, "un": 2}},
+				{"label": "Patch, rebuild and say nothing", "effects": [["crisis", 8]], "advisors": {"cia": 1, "nsa": -2}},
+			]
 	var card := {"id": "crisis_final", "speaker": sp, "art": def["art"], "ctx": c["iso"], "crisis": c["id"], "choices": choices}
 	Events.system_card(card, "crisis_%s_final" % kind, {"$NAME": String(s.c(c["iso"])["name"]), "$B": String(s.c(c["iso2"]).get("name", ""))})
 	s.pending.append(card)
@@ -365,6 +396,31 @@ static func _resolve(s: GameState, c: Dictionary, map_data: Dictionary) -> void:
 				_us(u, "approval", -2.0)
 				text = "the plotters in %s seize power" % name
 				Simulation.regime_change(s, iso, false)
+		"outbreak":
+			if good:
+				d["relation"] = clampf(float(d["relation"]) + 8.0, -100.0, 100.0)
+				_us(u, "standing", 3.0)
+				_us(u, "approval", 1.0)
+				text = "the outbreak in %s is contained" % name
+			else:
+				d["stability"] = clampf(float(d["stability"]) - 12.0, 0.0, 100.0)
+				d["hunger"] = clampf(float(d["hunger"]) + 5.0, 0.0, 100.0)
+				_us(u, "approval", -2.0)
+				_us(u, "standing", -2.0)
+				text = "the outbreak in %s spreads across borders" % name
+		"cyber":
+			var ad2 := s.c(c["iso2"])
+			if good:
+				ad2["ambition"] = clampf(float(ad2["ambition"]) - 6.0, 0.0, 100.0)
+				d["relation"] = clampf(float(d["relation"]) + 8.0, -100.0, 100.0)
+				_us(u, "credibility", 3.0)
+				text = "the intruders are driven out of %s's networks" % name
+			else:
+				d["gdp"] = float(d["gdp"]) * 0.97
+				d["stability"] = clampf(float(d["stability"]) - 8.0, 0.0, 100.0)
+				d["relation"] = clampf(float(d["relation"]) - 5.0, -100.0, 100.0)
+				_us(u, "credibility", -3.0)
+				text = "a blackout cripples %s and %s gets away with it" % [name, ad2["name"]]
 	s.stats["crises_won" if good else "crises_lost"] = int(s.stats.get("crises_won" if good else "crises_lost", 0)) + 1
 	if good or String(c["kind"]) != "standoff":
 		s.add_log("%s: %s." % ["CRISIS ENDS WELL" if good else "CRISIS ENDS BADLY", text], "headline", iso)
