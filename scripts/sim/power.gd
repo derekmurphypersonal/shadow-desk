@@ -101,6 +101,8 @@ static func available(s: GameState, id: String) -> Dictionary:
 		"liberalise":
 			if tyranny(s) < 10.0 and not u.get("press_muzzled", false) and not emergency(s):
 				return _no("Civil liberties are intact.")
+	if Diary.slots_left(s) < 1:
+		return _no("No moves left this month.")
 	var pc := pc_cost(s, id)
 	if float(u["political_capital"]) < pc:
 		return _no("Needs %d political capital; you have %d." % [pc, int(u["political_capital"])])
@@ -113,6 +115,7 @@ static func _no(reason: String) -> Dictionary:
 
 static func perform(s: GameState, id: String) -> String:
 	s.us["political_capital"] = float(s.us["political_capital"]) - pc_cost(s, id)
+	Diary.spend(s, 1)
 	return apply_move(s, id)
 
 

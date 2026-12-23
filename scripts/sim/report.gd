@@ -14,7 +14,7 @@ const COUNTRY := [
 	["military", "military", 0], ["terror", "terror ties", -1], ["freedom", "freedom", 1], ["ambition", "ambition", -1],
 ]
 const POOLS := {"aid": "Aid", "covert": "Covert", "defense": "Defense", "domestic": "Domestic"}
-const US_SHORT := {"approval": "Approval", "political_capital": "PC", "congress": "Congress", "standing": "Standing",
+const US_SHORT := {"approval": "Approval", "political_capital": "Capital", "congress": "Congress", "standing": "Standing",
 	"scandal": "Scandal", "credibility": "Credibility", "tyranny": "Tyranny", "mood": "Public mood"}
 
 

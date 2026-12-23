@@ -26,10 +26,10 @@ func _ready() -> void:
 			state.auto_minor = bool(Settings.get_value("cabinet_minor")))
 
 
-func new_game(scenario_id: String, agenda: String, elections: bool, seed_value: int = -1, difficulty: String = "normal", persona: String = "statesman") -> void:
+func new_game(scenario_id: String, agenda: String, elections: bool, seed_value: int = -1, difficulty: String = "normal", persona: String = "statesman", guided: bool = false) -> void:
 	if seed_value < 0:
 		seed_value = randi()
-	state = ScenarioLoader.new_game(scenario_id, agenda, elections, seed_value, map_data, difficulty, persona)
+	state = ScenarioLoader.new_game(scenario_id, agenda, elections, seed_value, map_data, difficulty, persona, guided)
 	state.auto_minor = bool(Settings.get_value("cabinet_minor"))
 	events = ScenarioLoader.load_events(scenario_id)
 	# Events dated to the opening month fire immediately.
@@ -85,17 +85,28 @@ func power_move(id: String) -> void:
 
 
 func do_action(id: String) -> void:
-	if state == null or selected == "":
+	do_action_on(selected, id)
+
+
+func open_everything() -> void:
+	if state != null:
+		Unlocks.open_all(state)
+		message.emit("Everything is open.")
+		state_changed.emit()
+
+
+func do_action_on(iso: String, id: String) -> void:
+	if state == null or iso == "":
 		return
-	var check := Actions.available(state, selected, id)
+	var check := Actions.available(state, iso, id)
 	if not check["ok"]:
 		message.emit(check["reason"])
 		return
-	var before := Report.snapshot(state, selected)
-	var msg := Actions.perform(state, selected, id, map_data)
-	var chips := Report.diff(state, before, Report.snapshot(state, selected), 4)
+	var before := Report.snapshot(state, iso)
+	var msg := Actions.perform(state, iso, id, map_data)
+	var chips := Report.diff(state, before, Report.snapshot(state, iso), 4)
 	message.emit(msg)
-	action_done.emit(selected, chips)
+	action_done.emit(iso, chips)
 	state_changed.emit()
 	if state.game_over:
 		game_ended.emit()
@@ -253,6 +264,11 @@ func load_game(slot: String = "slot1") -> bool:
 	# Saves from before 1.5 have no diary: give this month one.
 	if not state.us.has("diary"):
 		Diary.roll(state, map_data)
+	# Before 1.8 the diary offered courtesy calls; an envoy does that job now.
+	for it in Diary.items(state):
+		if it["kind"] == "call":
+			it["kind"] = "envoy"
+			it["title"] = String(it["title"]).replace("Call the leader of", "Send an envoy to")
 	selected = ""
 	state_changed.emit()
 	selection_changed.emit("")

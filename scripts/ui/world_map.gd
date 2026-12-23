@@ -66,7 +66,7 @@ func _on_state() -> void:
 			if Settings.get_value("fx"):
 				_fx.append({"iso": f["iso"], "kind": f["kind"], "text": f.get("text", ""), "t0": _time + 0.12 * float(_fx.size() % 4)})
 		Game.state.fx.clear()
-		_pins = Guidance.pins(Game.state, Game.map_data) if show_pins else []
+		_pins = Guidance.pins(Game.state, Game.map_data, 3) if show_pins else []
 	queue_redraw()
 
 

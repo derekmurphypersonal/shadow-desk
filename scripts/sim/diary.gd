@@ -1,17 +1,16 @@
 class_name Diary
 extends RefCounted
-## The President's diary: each month a handful of dated engagements drawn from the state of the
-## world, and time for only some of them. They cost time (slots), not political capital, and each
-## resolves on the spot with a small effect, roughly a third the size of a paid action.
+## The President's month: SLOTS moves to spend, shared between the engagements drawn here from the
+## state of the world and any country action (Actions). Moves.suggest merges both into one list.
 ##
 ## State lives in s.us["diary"] = {turn, slots, items: [{kind, iso, day, title, text, slots, w, done, result}]}
 ## so it is saved with the game. Deterministic: only s.rng is used.
 
 const SLOTS := 3
-const OFFERED := 6
+const OFFERED := 7
 const WEEKDAYS := ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"]
 const TOWNS := ["Ohio", "Michigan", "Arizona", "Georgia", "Pennsylvania", "Wisconsin", "Iowa", "Nevada", "North Carolina", "New Hampshire"]
-const ICONS := {"call": "diplomacy", "dinner": "diplomacy", "intel": "covert", "hill": "congress", "townhall": "approval",
+const ICONS := {"envoy": "diplomacy", "dinner": "diplomacy", "intel": "covert", "hill": "congress", "townhall": "approval",
 	"troops": "military", "advisor": "congress", "press": "scandal", "review": "score", "purse": "economic",
 	"un": "standing", "rest": "pc", "crisis": "war", "hotline": "diplomacy"}
 
@@ -36,6 +35,11 @@ static func slots_used(s: GameState) -> int:
 	return n
 
 
+static func spend(s: GameState, n: int) -> void:
+	if s.us.has("diary"):
+		s.us["diary"]["slots"] = maxi(0, slots_left(s) - n)
+
+
 static func weekday(year: int, month: int, day: int) -> String:
 	# Zeller's congruence; 0 = Saturday.
 	var m := month
@@ -58,6 +62,7 @@ static func roll(s: GameState, map_data: Dictionary) -> void:
 	# Time you did not use is not wasted: a quiet week buys a little goodwill on the Hill.
 	if int(prev.get("turn", -1)) >= 0 and int(prev.get("slots", 0)) > 0:
 		s.us["political_capital"] = clampf(float(s.us["political_capital"]) + float(prev["slots"]), 0.0, 100.0)
+	s.us["acted"] = {}
 	var cands := _candidates(s, map_data)
 	for c in cands:
 		c["w"] = float(c["w"]) + s.rng.randf() * 3.0
@@ -69,7 +74,7 @@ static func roll(s: GameState, map_data: Dictionary) -> void:
 		if picked.size() >= OFFERED:
 			break
 		var kind := String(c["kind"])
-		var cap := 2 if kind in ["call", "hotline", "crisis"] else 1
+		var cap := 2 if kind in ["envoy", "hotline", "crisis"] else 1
 		if int(kinds.get(kind, 0)) >= cap:
 			continue
 		if c["iso"] != "" and isos.has(c["iso"]) and kind != "crisis":
@@ -101,7 +106,9 @@ static func _candidates(s: GameState, map_data: Dictionary) -> Array:
 	for m in s.mandates:
 		var iso := String(m.get("iso", ""))
 		if m.get("status", "") == "active" and iso != "" and s.is_active(iso) and String(m["kind"]) in ["flip", "protect", "freedom", "hunger", "end_war"] and float(s.c(iso)["relation"]) > -60.0:
-			called[iso] = 9.0
+			# Protecting a friend takes troops (relations 30) or a pact (55); beyond that an envoy adds nothing.
+			if String(m["kind"]) != "protect" or float(s.c(iso)["relation"]) < 55.0:
+				called[iso] = 9.0
 	for iso in s.active_isos():
 		var d := s.c(iso)
 		if float(d.get("rival_pull", 0.0)) >= 15.0 and float(d["relation"]) > -20.0:
@@ -122,7 +129,7 @@ static func _candidates(s: GameState, map_data: Dictionary) -> Array:
 		if _hot(s, iso):
 			out.append(_c("hotline", iso, float(called[iso]) + 0.5, 1, "Hotline: the leader of %s" % nm, "A real negotiation in two exchanges. Read their temperament; what you say decides how it goes."))
 		else:
-			out.append(_c("call", iso, float(called[iso]), 1, "Call the leader of %s" % nm, "Twenty minutes on the phone. Relations improve a little; rivals lose ground."))
+			out.append(_c("envoy", iso, float(called[iso]), 1, "Send an envoy to %s" % nm, "Relations +5 to +11, and a rival's influence falls."))
 	# ---- Live crises: an hour in the Situation Room strengthens your hand.
 	for c in Crises.list(s):
 		if not c.get("worked", false):
@@ -141,7 +148,7 @@ static func _candidates(s: GameState, map_data: Dictionary) -> Array:
 				guest_score = sc
 				guest = iso
 	if guest != "":
-		out.append(_c("dinner", guest, 5.0, 2, "State dinner for %s" % s.c(guest)["name"], "Takes two slots. A real lift in relations, and the world notices."))
+		out.append(_c("dinner", guest, 5.0, 2, "State dinner for %s" % s.c(guest)["name"], "Takes two moves. A big lift in relations, and the world notices."))
 	# ---- Intelligence deep-dive on the country you can see least clearly.
 	var murky := ""
 	var murk := -1.0
@@ -181,7 +188,12 @@ static func _candidates(s: GameState, map_data: Dictionary) -> Array:
 	# ---- Money.
 	out.append(_c("purse", "", 3.0 + (3.0 if _poorest_pool(s)[1] < 1.0 * s.cost_scale() else 0.0), 1, "Lunch with the appropriators", "Shake loose a little money for your leanest fund."))
 	if s.month == 9:
-		out.append(_c("un", "", 6.0, 2, "Address the UN General Assembly", "Takes two slots. World standing rises."))
+		out.append(_c("un", "", 6.0, 2, "Address the UN General Assembly", "Takes two moves. World standing rises."))
+	if s.us.has("unlocks"):
+		var needs := {"hill": "capital", "rest": "capital", "purse": "budget", "intel": "covert", "advisor": "alliances"}
+		out = out.filter(func(c): return Unlocks.is_open(s, needs.get(c["kind"], "")) if needs.has(c["kind"]) else (c["kind"] != "press" or float(u["scandal"]) > 10.0 or Unlocks.is_open(s, "covert")))
+		if not Unlocks.is_open(s, "capital"):
+			return out
 	out.append(_c("rest", "", 1.5, 1, "A weekend at Camp David", "Rest, think, and make a few quiet calls. A little political capital."))
 	return out
 
@@ -214,7 +226,9 @@ static func available(s: GameState, index: int) -> Dictionary:
 	if it.get("done", false):
 		return {"ok": false, "reason": "Already done."}
 	if int(it["slots"]) > slots_left(s):
-		return {"ok": false, "reason": "No time left this month." if slots_left(s) == 0 else "Needs %d slots; you have %d." % [int(it["slots"]), slots_left(s)]}
+		return {"ok": false, "reason": "No moves left this month." if slots_left(s) == 0 else "Needs %d moves; you have %d." % [int(it["slots"]), slots_left(s)]}
+	if it["kind"] == "envoy" and s.us.get("acted", {}).get("%s|envoy" % it["iso"], -1) == s.turn:
+		return {"ok": false, "reason": "Already done this month."}
 	if it["iso"] != "" and not s.is_active(it["iso"]):
 		return {"ok": false, "reason": "No longer possible."}
 	return {"ok": true, "reason": ""}
@@ -230,31 +244,28 @@ static func attend(s: GameState, index: int, map_data: Dictionary) -> String:
 	var u := s.us
 	var msg := ""
 	match String(it["kind"]):
-		"call":
-			var gain := s.rng.randf_range(3.0, 5.0) * (1.0 - float(d["ambition"]) / 200.0)
-			d["relation"] = clampf(float(d["relation"]) + gain, -100.0, 100.0)
-			d["rival_pull"] = maxf(0.0, float(d.get("rival_pull", 0.0)) - 4.0)
-			msg = "Call with %s: relations %+d." % [nm, int(round(gain))]
+		"envoy":
+			msg = Actions.perform(s, iso, "envoy", map_data, false)
 		"hotline":
 			# The interface runs the conversation and leaves its result on the item; bots play it here.
 			msg = String(it["result"]) if String(it.get("result", "")) != "" else Hotline.auto(s, iso)
 		"crisis":
 			msg = Crises.work(s, String(it.get("crisis", "")), map_data)
 		"dinner":
-			d["relation"] = clampf(float(d["relation"]) + 8.0, -100.0, 100.0)
-			d["rival_pull"] = maxf(0.0, float(d.get("rival_pull", 0.0)) - 6.0)
+			d["relation"] = clampf(float(d["relation"]) + 14.0, -100.0, 100.0)
+			d["rival_pull"] = maxf(0.0, float(d.get("rival_pull", 0.0)) - 12.0)
 			u["standing"] = clampf(float(u.get("standing", 50.0)) + 1.0, 0.0, 100.0)
-			msg = "State dinner for %s: relations +8, standing +1." % nm
+			msg = "State dinner for %s: relations +14, standing +1." % nm
 		"intel":
 			d["intel_until"] = s.turn + 6
 			Advisors.adjust(s, "cia", 1.0)
 			msg = "Deep-dive on %s: clear figures for six months." % nm
 		"hill":
-			u["congress"] = clampf(float(u["congress"]) + 2.0, 0.0, 100.0)
-			msg = "Lunch on the Hill: Congress +2."
+			u["congress"] = clampf(float(u["congress"]) + 4.0, 0.0, 100.0)
+			msg = "Lunch on the Hill: Congress +4."
 		"townhall":
-			u["approval"] = clampf(float(u["approval"]) + 0.6, 0.0, 100.0)
-			u["mood"] = float(u["mood"]) + 0.3
+			u["approval"] = clampf(float(u["approval"]) + 1.0, 0.0, 100.0)
+			u["mood"] = float(u["mood"]) + 0.6
 			msg = "%s: a good night with the voters. Approval up a little." % String(it["title"])
 		"press":
 			if s.rng.randf() < 0.8:
@@ -268,32 +279,33 @@ static func attend(s: GameState, index: int, map_data: Dictionary) -> String:
 				u["approval"] = clampf(float(u["approval"]) - 1.5, 0.0, 100.0)
 				msg = "A hostile question dominates the news: approval −1."
 		"troops":
-			u["mood"] = float(u["mood"]) + 0.8
+			u["mood"] = float(u["mood"]) + 1.5
 			Advisors.adjust(s, "defense", 2.0)
 			msg = "Visit to the troops: public mood up, Defense trust +2."
 		"advisor":
 			var id := String(it.get("adv", "chief"))
-			Advisors.adjust(s, id, 6.0)
-			msg = "One-to-one with the %s: trust +6." % String(s.advisor(id).get("title", id))
+			Advisors.adjust(s, id, 8.0)
+			msg = "One-to-one with the %s: trust +8." % String(s.advisor(id).get("title", id))
 		"review":
 			msg = _review(s, iso, String(it.get("op", "")))
 		"purse":
 			var pool: String = _poorest_pool(s)[0]
-			var amt := 0.6 * s.cost_scale()
+			var amt := 1.0 * s.cost_scale()
 			u["funds"][pool] = float(u["funds"][pool]) + amt
 			msg = "Appropriators find $%.1fbn for %s." % [amt, {"aid": "foreign aid", "covert": "intelligence", "defense": "defense"}[pool]]
 		"un":
-			u["standing"] = clampf(float(u.get("standing", 50.0)) + 3.0, 0.0, 100.0)
-			msg = "Speech to the General Assembly: standing +3."
+			u["standing"] = clampf(float(u.get("standing", 50.0)) + 5.0, 0.0, 100.0)
+			msg = "Speech to the General Assembly: standing +5."
 		"rest":
-			u["political_capital"] = clampf(float(u["political_capital"]) + 3.0, 0.0, 100.0)
-			msg = "Camp David: political capital +3."
+			u["political_capital"] = clampf(float(u["political_capital"]) + 6.0, 0.0, 100.0)
+			msg = "Camp David: political capital +6."
 	it["done"] = true
 	it["result"] = msg
 	st["slots"] = int(st["slots"]) - int(it["slots"])
 	s.stats["diary"] = int(s.stats.get("diary", 0)) + 1
-	s.add_log(msg, "diary", iso, int(it["day"]))
-	if iso != "":
+	if it["kind"] != "envoy":      # Actions.perform has already logged and drawn it
+		s.add_log(msg, "diary", iso, int(it["day"]))
+	if iso != "" and it["kind"] != "envoy":
 		s.fx.append({"iso": iso, "kind": "aid" if it["kind"] == "review" and it.get("op", "") == "aid" else "envoy", "text": String(it["title"]).split(":")[0]})
 	return msg
 

@@ -51,13 +51,13 @@ func refresh() -> void:
 	agenda.add_child(av)
 	_box.add_child(agenda)
 
-	# ---- This term's mandate
+	# ---- Your goals this term
 	var done := 0
 	for m in s.mandates:
 		if m["status"] == "done":
 			done += 1
 	var mh := HBoxContainer.new()
-	mh.add_child(UITheme.caps("This term's mandate"))
+	mh.add_child(UITheme.caps("Your goals this term"))
 	var msp := Control.new()
 	msp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mh.add_child(msp)
@@ -204,7 +204,7 @@ func _power_section(s: GameState) -> Control:
 		if not check["ok"] and id in ["crackdown", "rig", "postpone", "third_term"] and not _near(s, id):
 			continue
 		var b := Button.new()
-		b.text = "%s  ·  %d PC" % [Power.DEFS[id]["label"], Power.pc_cost(s, id)]
+		b.text = "%s  ·  %d capital" % [Power.DEFS[id]["label"], Power.pc_cost(s, id)]
 		b.tooltip_text = String(Power.DEFS[id]["desc"]) + ("" if check["ok"] else "\n\n⛔ " + String(check["reason"]))
 		b.disabled = not check["ok"]
 		b.focus_mode = Control.FOCUS_NONE

@@ -1,21 +1,19 @@
 class_name Tutorial
 extends PanelContainer
 ## The first month, played rather than read: a short checklist that ticks itself off as the new
-## President answers a briefing, keeps a diary engagement, acts on a country and ends the month.
+## President answers a briefing, makes a move and ends the month.
 ## One line of help per step. The longer explanation stays under Menu > How to play.
 
 signal finished
 
 const STEPS := [
-	["Answer your first briefing", "Crises and choices arrive as briefing cards. Each option shows what it costs and what it is likely to change."],
-	["Keep one diary engagement", "The Desk tab on the right lists this month's diary. Engagements cost time, not political capital. Pick one."],
-	["Act on a country", "Click a pinned country on the map (or any country), then pick an option from the ring or from its dossier. Options cost political capital."],
-	["End the month", "Press End month (Enter). The month plays out on the map, then the next briefing arrives."],
+	["Answer your first briefing", "Pick an option. Each one shows what it costs and what it changes."],
+	["Make your moves", "You have three moves this month. Choose from the list on the right. Gold text shows which goal a move helps."],
+	["End the month", "Press End month (Enter), then see what your moves did."],
 ]
 
 var _rows: Array = []
 var _hint: Label
-var _start_actions := 0
 var _start_turn := 0
 var _done := false
 
@@ -53,7 +51,6 @@ func _ready() -> void:
 	_hint.custom_minimum_size.x = 316
 	v.add_child(_hint)
 	if Game.has_game():
-		_start_actions = int(Game.state.stats.get("actions", 0))
 		_start_turn = Game.state.turn
 	Game.state_changed.connect(refresh)
 	refresh()
@@ -64,14 +61,12 @@ func step() -> int:
 		return 0
 	var s := Game.state
 	if s.turn > _start_turn:
-		return 4
+		return STEPS.size()
 	if not s.pending.is_empty():
 		return 0
-	if Diary.slots_used(s) == 0 and Diary.slots_left(s) > 0:
+	if Diary.slots_left(s) == Diary.SLOTS:
 		return 1
-	if int(s.stats.get("actions", 0)) <= _start_actions and float(s.us["political_capital"]) >= 5.0:
-		return 2
-	return 3
+	return 2
 
 
 func refresh() -> void:

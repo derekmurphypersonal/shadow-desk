@@ -3,17 +3,17 @@ extends RefCounted
 ## Player actions against a target country. Each has a cost, a visible chance, and side effects.
 
 const DEFS := {
-	"envoy": {"label": "Send envoy", "cat": "Diplomacy", "pc": 5, "pool": "", "cost": 0.0,
-		"desc": "Relations +6 to +14."},
-	"peace": {"label": "Broker peace", "cat": "Diplomacy", "pc": 15, "pool": "", "cost": 0.0,
+	"envoy": {"label": "Send envoy", "cat": "Diplomacy", "pc": 0, "pool": "", "cost": 0.0,
+		"desc": "Relations +5 to +11. Pushes back a rival's influence."},
+	"peace": {"label": "Broker peace", "cat": "Diplomacy", "pc": 10, "pool": "", "cost": 0.0,
 		"desc": "Try to end the war this country is fighting."},
 	"aid": {"label": "Foreign aid", "cat": "Economic", "pc": 0, "pool": "aid", "cost": 1.0,
 		"desc": "Cuts hunger, lifts stability and relations. Graft halves it in closed states."},
-	"trade": {"label": "Trade deal", "cat": "Economic", "pc": 10, "pool": "", "cost": 0.0,
+	"trade": {"label": "Trade deal", "cat": "Economic", "pc": 0, "pool": "", "cost": 0.0,
 		"desc": "Both economies grow faster. Needs relations above 20 and Congress."},
-	"sanction": {"label": "Impose sanctions", "cat": "Economic", "pc": 10, "pool": "", "cost": 0.0,
+	"sanction": {"label": "Impose sanctions", "cat": "Economic", "pc": 0, "pool": "", "cost": 0.0,
 		"desc": "GDP and stability fall; relations crash."},
-	"lift_sanction": {"label": "Lift sanctions", "cat": "Economic", "pc": 5, "pool": "", "cost": 0.0,
+	"lift_sanction": {"label": "Lift sanctions", "cat": "Economic", "pc": 0, "pool": "", "cost": 0.0,
 		"desc": "Relations +10."},
 	"arms": {"label": "Arms sale", "cat": "Military", "pc": 0, "pool": "", "cost": 0.0,
 		"desc": "Their military +5, relations +6. Earns defense funds. Risky with ambitious regimes."},
@@ -23,30 +23,30 @@ const DEFS := {
 		"desc": "Bring the troops home."},
 	"strike": {"label": "Air strike", "cat": "Military", "pc": 20, "pool": "defense", "cost": 1.0,
 		"desc": "Military -10, stability -8. Scandal if unprovoked."},
-	"fund_opposition": {"label": "Fund opposition", "cat": "Covert", "pc": 5, "pool": "covert", "cost": 0.5,
+	"fund_opposition": {"label": "Fund opposition", "cat": "Covert", "pc": 0, "pool": "covert", "cost": 0.5,
 		"desc": "Quietly erodes the regime. Exposure risk."},
 	"coup": {"label": "Sponsor coup", "cat": "Covert", "pc": 20, "pool": "covert", "cost": 2.0,
 		"desc": "Install a friendly regime. High exposure risk."},
 	"assassinate": {"label": "Eliminate the leader", "cat": "Covert", "pc": 25, "pool": "covert", "cost": 2.0,
 		"desc": "A CIA operation to kill their head of government. Chaos follows success; exposure brings an international firestorm."},
-	"cyber": {"label": "Cyber operation", "cat": "Covert", "pc": 8, "pool": "covert", "cost": 0.5, "system": "cyber",
+	"cyber": {"label": "Cyber operation", "cat": "Covert", "pc": 0, "pool": "covert", "cost": 0.5, "system": "cyber",
 		"desc": "Degrade their military and economy. Exposure risk."},
 	# ---- Ongoing operations: run every month until you stop them or the money runs out.
 	"pact": {"label": "Sign defence pact", "cat": "Diplomacy", "pc": 20, "pool": "", "cost": 0.0,
 		"desc": "A treaty: aggressors think twice before attacking them, rival courtship stops. If they are attacked, you'll be asked to honour it. Senate ratification needed."},
 	"end_pact": {"label": "Tear up defence pact", "cat": "Diplomacy", "pc": 0, "pool": "", "cost": 0.0,
 		"desc": "End the treaty. Relations and your credibility suffer."},
-	"op_influence": {"label": "Charm offensive", "cat": "Diplomacy", "pc": 4, "pool": "", "cost": 0.0, "op": "influence",
-		"desc": "Ongoing. Every month: relations +3, rival influence -6. Upkeep 2 PC a month."},
-	"op_aid": {"label": "Aid programme", "cat": "Economic", "pc": 3, "pool": "aid", "cost": 0.5, "op": "aid",
+	"op_influence": {"label": "Charm offensive", "cat": "Diplomacy", "pc": 0, "pool": "", "cost": 0.0, "op": "influence",
+		"desc": "Ongoing. Every month: relations +3, rival influence -6. Upkeep 2 capital a month."},
+	"op_aid": {"label": "Aid programme", "cat": "Economic", "pc": 0, "pool": "aid", "cost": 0.5, "op": "aid",
 		"desc": "Ongoing. Every month: hunger falls, stability and relations rise. Upkeep from aid funds."},
-	"op_support": {"label": "Back their war effort", "cat": "Military", "pc": 8, "pool": "defense", "cost": 1.0, "op": "support",
-		"desc": "Ongoing. Every month: weapons, intelligence and advisers strengthen them in their war. Upkeep: defense funds and 2 PC."},
+	"op_support": {"label": "Back their war effort", "cat": "Military", "pc": 10, "pool": "defense", "cost": 1.0, "op": "support",
+		"desc": "Ongoing. Every month: weapons, intelligence and advisers strengthen them in their war. Upkeep: defense funds and 2 capital."},
 	"op_air": {"label": "Air campaign", "cat": "Military", "pc": 15, "pool": "defense", "cost": 1.0, "op": "air",
-		"desc": "Ongoing. Every month: strikes wear down their military and stability. Scandal builds if unprovoked. Upkeep: defense funds and 3 PC."},
+		"desc": "Ongoing. Every month: strikes wear down their military and stability. Scandal builds if unprovoked. Upkeep: defense funds and 3 capital."},
 	"op_invade": {"label": "Invade", "cat": "Military", "pc": 30, "pool": "defense", "cost": 4.0, "op": "invade",
-		"desc": "Ongoing ground war to topple the regime. Needs Congress. Costs approval, money and 4 PC every month until victory or withdrawal."},
-	"op_covert": {"label": "Covert campaign", "cat": "Covert", "pc": 6, "pool": "covert", "cost": 0.4, "op": "covert",
+		"desc": "Ongoing ground war to topple the regime. Needs Congress. Costs approval, money and 4 capital every month until victory or withdrawal."},
+	"op_covert": {"label": "Covert campaign", "cat": "Covert", "pc": 0, "pool": "covert", "cost": 0.4, "op": "covert",
 		"desc": "Ongoing. Every month: fund dissidents and sabotage; stability erodes. Small monthly exposure risk."},
 }
 const ORDER := ["envoy", "op_influence", "pact", "end_pact", "peace", "aid", "op_aid", "trade", "sanction", "lift_sanction", "arms", "deploy",
@@ -56,6 +56,11 @@ const OP_NAMES := {"influence": "Charm offensive", "aid": "Aid programme", "supp
 ## Monthly running costs: [pc, pool, $bn before cost scale]
 const OP_UPKEEP := {"influence": [2.0, "", 0.0], "aid": [0.0, "aid", 0.5], "support": [2.0, "defense", 0.6],
 	"air": [3.0, "defense", 0.8], "invade": [4.0, "defense", 1.5], "covert": [1.0, "covert", 0.3]}
+
+
+## Moves an action uses. You get Diary.SLOTS a month, shared with diary engagements. Backing out is free.
+static func moves_of(id: String) -> int:
+	return 0 if id in ["withdraw", "end_pact", "lift_sanction"] else 1
 
 
 ## Political capital an action costs this President (leader archetypes tilt it by category).
@@ -146,6 +151,12 @@ static func available(s: GameState, iso: String, id: String) -> Dictionary:
 		return _no("Not a valid target.")
 	if def.has("system") and not s.has_system(def["system"]):
 		return _no("Not available in this scenario.")
+	if not Unlocks.action_open(s, id):
+		return _no("Opens later in your first year.")
+	if moves_of(id) > Diary.slots_left(s):
+		return _no("No moves left this month.")
+	if s.us.get("acted", {}).get("%s|%s" % [iso, id], -1) == s.turn:
+		return _no("Already done this month.")
 	var rel := float(d["relation"])
 	var troops: Dictionary = s.us["troops"]
 	if def.has("op") and not op_for(s, iso, def["op"]).is_empty():
@@ -266,13 +277,19 @@ static func _expose(s: GameState, iso: String, pct: float, scandal: float, what:
 
 
 ## Perform an action. Returns a one-line result for the UI. Assumes available() passed.
-static func perform(s: GameState, iso: String, id: String, map_data: Dictionary) -> String:
+## pay_move is false when a diary engagement has already paid for it.
+static func perform(s: GameState, iso: String, id: String, map_data: Dictionary, pay_move: bool = true) -> String:
 	var def: Dictionary = DEFS[id]
 	var d := s.c(iso)
 	var name: String = d["name"]
 	s.us["political_capital"] = float(s.us["political_capital"]) - float(pc_of(s, id))
 	if def["pool"] != "":
 		s.us["funds"][def["pool"]] = float(s.us["funds"][def["pool"]]) - cost_of(s, id)
+	if pay_move:
+		Diary.spend(s, moves_of(id))
+	if not s.us.has("acted"):
+		s.us["acted"] = {}
+	s.us["acted"]["%s|%s" % [iso, id]] = s.turn
 	Advisors.react(s, id, iso, map_data)
 	var vote := war_powers_chance(s, iso, id)
 	if vote >= 0.0 and not _roll(s, vote):
@@ -282,7 +299,7 @@ static func perform(s: GameState, iso: String, id: String, map_data: Dictionary)
 	var msg := ""
 	match id:
 		"envoy":
-			var gain := s.rng.randf_range(6.0, 14.0) * (1.0 - float(d["ambition"]) / 200.0)
+			var gain := s.rng.randf_range(5.0, 11.0) * (1.0 - float(d["ambition"]) / 200.0)
 			_rel(d, gain)
 			d["rival_pull"] = maxf(0.0, float(d.get("rival_pull", 0.0)) - 12.0)
 			msg = "Envoy to %s: relations +%d." % [name, int(gain)]
@@ -402,6 +419,9 @@ static func perform(s: GameState, iso: String, id: String, map_data: Dictionary)
 		"pact":
 			if _roll(s, clampf(float(s.us["congress"]) + 25.0, 10.0, 95.0)):
 				d["pact"] = true
+				if not d.get("pact_counted", false):     # a treaty, once per country
+					d["pact_counted"] = true
+					s.us["treaties"] = int(s.us["treaties"]) + 1
 				d["rival_pull"] = 0.0
 				_rel(d, 10.0)
 				_standing(s, 2.0)

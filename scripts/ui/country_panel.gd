@@ -262,7 +262,7 @@ func refresh() -> void:
 		grid.add_child(cell)
 	_box.add_child(grid)
 	if amp >= 2:
-		_box.add_child(UITheme.label("Figures are estimates, ±%d. A CIA deep-dive in the diary clears the fog." % amp, 10, UITheme.MUTED))
+		_box.add_child(UITheme.label(("Figures are estimates, ±%d." % amp) + (" A CIA deep-dive clears the fog." if Unlocks.is_open(s, "covert") else ""), 10, UITheme.MUTED))
 	elif int(d.get("intel_until", -1)) > s.turn:
 		_box.add_child(UITheme.label("Clear intelligence for %d more months." % (int(d["intel_until"]) - s.turn), 10, UITheme.GOOD))
 
@@ -292,10 +292,10 @@ func refresh() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
-	head.add_child(UITheme.label("%d PC available" % int(s.us["political_capital"]), 11, UITheme.MUTED))
+	head.add_child(UITheme.label("%d move%s left%s" % [Diary.slots_left(s), "" if Diary.slots_left(s) == 1 else "s", (" · %d capital" % int(s.us["political_capital"])) if Unlocks.is_open(s, "capital") else ""], 11, UITheme.MUTED))
 	_box.add_child(head)
 	if rec_order.is_empty():
-		_box.add_child(UITheme.wrap(UITheme.label("Nothing they would push for here right now.", 12, UITheme.MUTED)))
+		_box.add_child(UITheme.wrap(UITheme.label("No moves left this month. End the month to act again." if Diary.slots_left(s) == 0 else "Nothing they would push for here right now.", 12, UITheme.MUTED)))
 	for act in rec_order.slice(0, 2):
 		var row := _action_row(s, iso, act, " · ".join(recs[act]))
 		_box.add_child(row)
@@ -312,7 +312,7 @@ func refresh() -> void:
 		var def: Dictionary = Actions.DEFS[id]
 		if def.has("system") and not s.has_system(def["system"]):
 			continue
-		if _hidden(s, iso, id):
+		if _hidden(s, iso, id) or not Unlocks.action_open(s, id):
 			continue
 		if Actions.available(s, iso, id)["ok"]:
 			if not by_cat.has(def["cat"]):
@@ -324,7 +324,7 @@ func refresh() -> void:
 		_open[Actions.DEFS[hl]["cat"]] = true
 	for cat in ["Diplomacy", "Economic", "Military", "Covert"]:
 		var ids: Array = by_cat.get(cat, [])
-		_box.add_child(_fold(cat, "%d available" % ids.size() if not ids.is_empty() else "nothing now", CAT_COLORS[cat], CAT_ICONS[cat], ids.is_empty()))
+		_box.add_child(_fold(cat, "%d available" % ids.size() if not ids.is_empty() else ("opens later" if (cat == "Military" and not Unlocks.is_open(s, "military")) or (cat == "Covert" and not Unlocks.is_open(s, "covert")) else "nothing now"), CAT_COLORS[cat], CAT_ICONS[cat], ids.is_empty()))
 		if _open.get(cat, false):
 			for id in ids:
 				_box.add_child(_action_row(s, iso, id))
@@ -490,7 +490,7 @@ func _action_row(s: GameState, iso: String, id: String, who: String = "") -> Con
 	chips.add_theme_constant_override("separation", 3)
 	chips.custom_minimum_size.x = 68
 	if Actions.pc_of(Game.state, id) > 0:
-		chips.add_child(_chip("%d PC" % Actions.pc_of(Game.state, id), UITheme.ACCENT))
+		chips.add_child(_chip("%d capital" % Actions.pc_of(Game.state, id), UITheme.ACCENT))
 	if def["pool"] != "":
 		chips.add_child(_chip("$%.1fbn" % Actions.cost_of(s, id), UITheme.GOOD))
 	if float(check["chance"]) >= 0.0:
@@ -536,7 +536,7 @@ func _op_row(s: GameState, iso: String, op: Dictionary) -> Control:
 	var up: Array = Actions.OP_UPKEEP[type]
 	var cost_bits: Array = []
 	if float(up[0]) > 0.0:
-		cost_bits.append("%d PC" % int(up[0]))
+		cost_bits.append("%d capital" % int(up[0]))
 	if up[1] != "":
 		cost_bits.append("$%.1fbn %s" % [float(up[2]) * s.cost_scale(), up[1]])
 	v.add_child(UITheme.label("Upkeep per month: " + ", ".join(cost_bits), 11, UITheme.MUTED))

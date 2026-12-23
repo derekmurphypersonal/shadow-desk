@@ -8,7 +8,7 @@
   "text": "Satellite imagery shows armour and Republican Guard units moving south toward Kuwait. Baghdad accuses Kuwait of slant-drilling and flooding the oil market.",
   "choices": [
    {
-    "label": "Issue a firm private warning to Baghdad (5 PC)",
+    "label": "Issue a firm private warning to Baghdad (5 capital)",
     "effects": [
      [
       "us",
@@ -44,7 +44,7 @@
     }
    },
    {
-    "label": "Pre-position forces in Saudi Arabia (10 PC)",
+    "label": "Pre-position forces in Saudi Arabia (10 capital)",
     "effects": [
      [
       "us",
@@ -112,7 +112,7 @@
   ],
   "choices": [
    {
-    "label": "Build a UN-backed coalition (15 PC)",
+    "label": "Build a UN-backed coalition (15 capital)",
     "effects": [
      [
       "us",
@@ -243,7 +243,7 @@
   ],
   "choices": [
    {
-    "label": "Publicly back the reformers (5 PC)",
+    "label": "Publicly back the reformers (5 capital)",
     "effects": [
      [
       "us",
@@ -371,7 +371,7 @@
   ],
   "choices": [
    {
-    "label": "Recognise the new states (5 PC)",
+    "label": "Recognise the new states (5 capital)",
     "effects": [
      [
       "us",
@@ -679,7 +679,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Launch the coalition offensive (25 PC)",
+    "label": "Launch the coalition offensive (25 capital)",
     "effects": [
      [
       "us",
@@ -816,7 +816,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Launch the coalition offensive (25 PC)",
+    "label": "Launch the coalition offensive (25 capital)",
     "effects": [
      [
       "us",
@@ -973,7 +973,7 @@
     }
    },
    {
-    "label": "Restore the elected government by force (15 PC)",
+    "label": "Restore the elected government by force (15 capital)",
     "effects": [
      [
       "us",
@@ -1035,7 +1035,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Lift sanctions and pledge support (5 PC)",
+    "label": "Lift sanctions and pledge support (5 capital)",
     "effects": [
      [
       "us",
@@ -1109,7 +1109,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "NATO air strikes (15 PC)",
+    "label": "NATO air strikes (15 capital)",
     "effects": [
      [
       "us",
@@ -1203,7 +1203,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Sign and fight for ratification (15 PC)",
+    "label": "Sign and fight for ratification (15 capital)",
     "effects": [
      [
       "us",
@@ -1274,7 +1274,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Host the signing (10 PC)",
+    "label": "Host the signing (10 capital)",
     "effects": [
      [
       "us",
@@ -1372,7 +1372,7 @@
     }
    },
    {
-    "label": "Reinforce and finish the job (10 PC)",
+    "label": "Reinforce and finish the job (10 capital)",
     "effects": [
      [
       "us",
@@ -1423,7 +1423,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Send troops to stop the killing (15 PC)",
+    "label": "Send troops to stop the killing (15 capital)",
     "effects": [
      [
       "us",
@@ -1600,7 +1600,7 @@
   ],
   "choices": [
    {
-    "label": "$20bn rescue package (10 PC)",
+    "label": "$20bn rescue package (10 capital)",
     "effects": [
      [
       "us",
@@ -1813,7 +1813,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Sign it (5 PC)",
+    "label": "Sign it (5 capital)",
     "effects": [
      [
       "us",
@@ -1981,7 +1981,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Protect them with no-fly zones (10 PC)",
+    "label": "Protect them with no-fly zones (10 capital)",
     "effects": [
      [
       "us",
@@ -2239,7 +2239,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Host the talks and guarantee the deal (15 PC)",
+    "label": "Host the talks and guarantee the deal (15 capital)",
     "effects": [
      [
       "us",

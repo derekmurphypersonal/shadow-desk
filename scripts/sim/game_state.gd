@@ -97,7 +97,7 @@ static func is_big_news(m: Dictionary) -> bool:
 	if m["kind"] in ["war", "scandal"]:
 		return true
 	var tx := String(m["text"])
-	for key in ["CRISIS", "MANDATE MET", "treaty ally", "WAR", "ELECTION", "MIDTERMS", "VICTORY", "Coup", "coup", "dissolves", "partnership", "invasion", "defeats", "repels", "ceasefire", "resigns", "Civil war", "assassination", "Western camp", "breaks with"]:
+	for key in ["CRISIS", "GOAL MET", "treaty ally", "WAR", "ELECTION", "MIDTERMS", "VICTORY", "Coup", "coup", "dissolves", "partnership", "invasion", "defeats", "repels", "ceasefire", "resigns", "Civil war", "assassination", "Western camp", "breaks with"]:
 		if tx.contains(key):
 			return true
 	return false
@@ -324,7 +324,10 @@ func earned_achievements() -> Array:
 
 
 func grade() -> String:
-	var pts := legacy_points()
+	return grade_for(legacy_points())
+
+
+static func grade_for(pts: float) -> String:
 	for pair in [[103.0, "A+"], [92.0, "A"], [78.0, "B"], [62.0, "C"], [48.0, "D"]]:
 		if pts >= pair[0]:
 			return pair[1]

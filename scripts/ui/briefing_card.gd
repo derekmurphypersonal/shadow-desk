@@ -141,7 +141,7 @@ func _ready() -> void:
 		row.add_child(pad)
 		var chips := UITheme.chip_row(Report.preview(s, ch, String(card.get("ctx", ""))), true, 11)
 		chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var hint := _stance_line(s, ch).strip_edges()
+		var hint := _stance_line(s, ch).strip_edges() if _debate.is_empty() else ""
 		if hint != "":
 			var hl := _type("  " + hint, 12, false, Color(0.42, 0.39, 0.35))
 			hl.size_flags_vertical = Control.SIZE_SHRINK_CENTER

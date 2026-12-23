@@ -178,7 +178,7 @@
   ],
   "choices": [
    {
-    "label": "Retaliatory strikes on camps (10 PC)",
+    "label": "Retaliatory strikes on camps (10 capital)",
     "effects": [
      [
       "us",
@@ -281,7 +281,7 @@
   ],
   "choices": [
    {
-    "label": "Send an envoy to defuse it (5 PC)",
+    "label": "Send an envoy to defuse it (5 capital)",
     "effects": [
      [
       "us",
@@ -727,7 +727,7 @@
     }
    },
    {
-    "label": "Rescue raid (10 PC)",
+    "label": "Rescue raid (10 capital)",
     "effects": [
      [
       "us",
@@ -1236,7 +1236,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Push for inspections (10 PC)",
+    "label": "Push for inspections (10 capital)",
     "effects": [
      [
       "us",
@@ -1494,7 +1494,7 @@
     }
    },
    {
-    "label": "Negotiate (5 PC)",
+    "label": "Negotiate (5 capital)",
     "effects": [
      [
       "us",
@@ -1750,7 +1750,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Attend the opening ceremony (2 PC)",
+    "label": "Attend the opening ceremony (2 capital)",
     "effects": [
      [
       "us",
@@ -2040,7 +2040,7 @@
     }
    },
    {
-    "label": "Send reinforcements (10 PC)",
+    "label": "Send reinforcements (10 capital)",
     "effects": [
      [
       "us",
@@ -2125,7 +2125,7 @@
   ],
   "choices": [
    {
-    "label": "Retaliate in kind (5 PC)",
+    "label": "Retaliate in kind (5 capital)",
     "effects": [
      [
       "us",
@@ -2308,7 +2308,7 @@
     }
    },
    {
-    "label": "Push platforms to label AI content (5 PC)",
+    "label": "Push platforms to label AI content (5 capital)",
     "effects": [
      [
       "us",
@@ -2375,7 +2375,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Cut a deal (10 PC)",
+    "label": "Cut a deal (10 capital)",
     "effects": [
      [
       "us",
@@ -2684,7 +2684,7 @@
     }
    },
    {
-    "label": "Apologise to allies (5 PC)",
+    "label": "Apologise to allies (5 capital)",
     "effects": [
      [
       "us",
@@ -2792,7 +2792,7 @@
   ],
   "choices": [
    {
-    "label": "Release the strategic reserve (5 PC)",
+    "label": "Release the strategic reserve (5 capital)",
     "effects": [
      [
       "us",
@@ -2938,7 +2938,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Pledge new commitments (10 PC)",
+    "label": "Pledge new commitments (10 capital)",
     "effects": [
      [
       "us",
@@ -3014,7 +3014,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Commit to deep cuts (10 PC)",
+    "label": "Commit to deep cuts (10 capital)",
     "effects": [
      [
       "us",
@@ -3091,7 +3091,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Brief the public and sanction (5 PC)",
+    "label": "Brief the public and sanction (5 capital)",
     "effects": [
      [
       "us",
@@ -3241,7 +3241,7 @@
     }
    },
    {
-    "label": "Horse-trade: their projects for your votes (10 PC)",
+    "label": "Horse-trade: their projects for your votes (10 capital)",
     "effects": [
      [
       "us",
@@ -3423,7 +3423,7 @@
   "text": "The race to succeed you is close. Your candidate wants you on the trail in the swing states for the final weeks. Your people say it would help them and cost you time you do not have.",
   "choices": [
    {
-    "label": "Hit the trail (15 PC)",
+    "label": "Hit the trail (15 capital)",
     "effects": [
      [
       "us",
@@ -3440,7 +3440,7 @@
     }
    },
    {
-    "label": "One big rally, then back to work (5 PC)",
+    "label": "One big rally, then back to work (5 capital)",
     "effects": [
      [
       "us",

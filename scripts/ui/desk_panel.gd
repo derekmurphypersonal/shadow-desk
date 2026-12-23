@@ -1,16 +1,20 @@
 class_name DeskPanel
 extends ScrollContainer
-## "The Desk": what there is to do this month. The President's diary (dated engagements that cost
-## time, not political capital), what needs attention around the world, and operations in progress.
+## "The Desk": the one place to look. How you are doing, your goals, and one list of moves.
+## Everything shown comes from Outlook, Mandates and Moves (scripts/sim); this only draws it.
+
+const LOOK_FIRST := ["strike", "op_air", "op_invade", "coup", "assassinate"]   # too big for one click
 
 var _box: VBoxContainer
+static var _more := false
+static var _running := false
 
 
 func _ready() -> void:
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_box = VBoxContainer.new()
 	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_box.add_theme_constant_override("separation", 7)
+	_box.add_theme_constant_override("separation", 8)
 	add_child(_box)
 	Game.state_changed.connect(refresh)
 	refresh()
@@ -22,23 +26,240 @@ func refresh() -> void:
 	if not Game.has_game():
 		return
 	var s := Game.state
-	_diary(s)
-	_extra(s)
-	_attention(s)
+	_new_system(s)
+	_outlook(s)
+	_goals(s)
+	_moves(s)
 	_operations(s)
+	_next_system(s)
 	await get_tree().process_frame
 	scroll_vertical = keep
 
 
-## Live crises: the clock, your hand, and what would strengthen it.
-func _extra(s: GameState) -> void:
-	var live := Crises.list(s)
-	if live.is_empty():
+func _head(text: String, right: Control = null) -> void:
+	var h := HBoxContainer.new()
+	var l := UITheme.caps(text)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	if right:
+		h.add_child(right)
+	_box.add_child(h)
+
+
+## A system that opened this month: what it is, in two sentences.
+func _new_system(s: GameState) -> void:
+	var id := Unlocks.fresh(s)
+	if id == "":
 		return
-	_box.add_child(HSeparator.new())
-	_box.add_child(UITheme.caps("Crises", UITheme.BAD))
-	for c in live:
-		_box.add_child(crisis_card(s, c, true))
+	var def: Dictionary = Unlocks.SYSTEMS[id]
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UITheme.box(Color(UITheme.ACCENT, 0.12), UITheme.ACCENT, 8, 12))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	v.add_child(UITheme.bold("New this month: %s" % def["name"], 14, UITheme.ACCENT))
+	v.add_child(UITheme.wrap(UITheme.label(String(def["text"]), 13)))
+	p.add_child(v)
+	_box.add_child(p)
+
+
+func _outlook(s: GameState) -> void:
+	var e := Outlook.election(s)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 1)
+	v.add_child(UITheme.heading(String(e["text"]), 24, UITheme.TEXT if e["tone"] == "neutral" else UITheme.tone(String(e["tone"]))))
+	v.add_child(UITheme.wrap(UITheme.label(String(e["detail"]), 12, UITheme.MUTED)))
+	row.add_child(v)
+	var gv := VBoxContainer.new()
+	gv.add_theme_constant_override("separation", -2)
+	gv.tooltip_text = "The grade history would give you if you left office today. Goals, peace deals, approval and your agenda raise it."
+	var g := UITheme.heading(Outlook.grade(s), 30, UITheme.ACCENT)
+	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gv.add_child(g)
+	gv.add_child(UITheme.label("grade so far", 10, UITheme.MUTED))
+	row.add_child(gv)
+	_box.add_child(row)
+	var last := Outlook.last_month(s)
+	if last != "":
+		_box.add_child(UITheme.wrap(UITheme.label("Last month: " + last, 12, UITheme.TEXT)))
+
+
+func _goals(s: GameState) -> void:
+	if s.mandates.is_empty():
+		return
+	_head("Your goals this term")
+	for m in s.mandates:
+		var st := String(m["status"])
+		var hold := String(m["kind"]) in ["protect", "deficit"]
+		var pr := Mandates.progress(s, m)
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size.y = 30
+		b.tooltip_text = String(m["desc"])
+		b.add_theme_stylebox_override("normal", UITheme.box(Color(1, 1, 1, 0.03), Color(1, 1, 1, 0.06), 6, 6))
+		b.add_theme_stylebox_override("hover", UITheme.box(Color(UITheme.ACCENT, 0.1), Color(UITheme.ACCENT, 0.5), 6, 6))
+		b.add_theme_stylebox_override("pressed", UITheme.box(Color(UITheme.ACCENT, 0.16), UITheme.ACCENT, 6, 6))
+		var h := HBoxContainer.new()
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		h.offset_left = 10
+		h.offset_right = -10
+		h.add_theme_constant_override("separation", 10)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var t := UITheme.bold(String(m["title"]), 13, UITheme.GOOD if st == "done" else (UITheme.MUTED if st == "failed" else UITheme.TEXT))
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.clip_text = true
+		h.add_child(t)
+		var word := "%d%%" % int(pr * 100.0)
+		var col: Color = UITheme.ACCENT
+		if st == "done":
+			word = "Done"
+			col = UITheme.GOOD
+		elif st == "failed":
+			word = "Missed"
+			col = UITheme.MUTED
+		elif hold:
+			word = "On track" if pr >= 1.0 else "At risk"
+			col = UITheme.GOOD if pr >= 1.0 else UITheme.BAD
+		else:
+			var bar := UITheme.bar(pr * 100.0, 100.0, UITheme.ACCENT, 7)
+			bar.size_flags_horizontal = Control.SIZE_SHRINK_END
+			bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			bar.custom_minimum_size.x = 90
+			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			h.add_child(bar)
+		var w := UITheme.bold(word, 12, col)
+		w.custom_minimum_size.x = 54
+		w.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		h.add_child(w)
+		b.add_child(h)
+		var iso := String(m.get("iso", ""))
+		if iso != "":
+			b.pressed.connect(Game.show_country.bind(iso))
+		_box.add_child(b)
+
+
+func _moves(s: GameState) -> void:
+	var left := Diary.slots_left(s)
+	var right := HBoxContainer.new()
+	right.add_child(UITheme.bold("%d move%s left" % [left, "" if left == 1 else "s"], 12, UITheme.TEXT))
+	for i in Diary.SLOTS:
+		var pip := Panel.new()
+		pip.custom_minimum_size = Vector2(13, 13)
+		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pip.add_theme_stylebox_override("panel", UITheme.box(UITheme.ACCENT if i < left else Color(0, 0, 0, 0), UITheme.ACCENT if i < left else UITheme.LINE, 3, 0))
+		right.add_child(pip)
+	_head("Your moves", right)
+	for line in Moves.done(s):
+		_box.add_child(UITheme.wrap(UITheme.label("✓ " + line, 12, UITheme.GOOD)))
+	var all := Moves.suggest(s, Game.map_data, 12)
+	if left == 0:
+		_box.add_child(UITheme.wrap(UITheme.bold("Your month is full. Press End month to see what happens.", 13)))
+	var show := all.size() if _more else 4
+	for m in all.slice(0, show):
+		_box.add_child(_move_row(s, m))
+	if left > 0:
+		if all.size() > 4:
+			var b := UITheme.button("Fewer ideas" if _more else "More ideas (%d)" % (all.size() - 4))
+			b.flat = true
+			b.add_theme_color_override("font_color", UITheme.MUTED)
+			b.pressed.connect(func():
+				_more = not _more
+				refresh())
+			_box.add_child(b)
+		_box.add_child(UITheme.wrap(UITheme.label("Or click any country on the map to choose your own move.", 11, UITheme.MUTED)))
+
+
+func _move_row(s: GameState, m: Dictionary) -> Control:
+	var card := PanelContainer.new()
+	card.tooltip_text = String(m["tip"])
+	card.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_2, UITheme.LINE, 7, 9))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	card.add_child(h)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 1)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(UITheme.wrap(UITheme.bold(String(m["title"]), 14)))
+	var why := String(m["why"])
+	var wc: Color = UITheme.BAD if why.begins_with("Crisis") else (UITheme.ACCENT if why.begins_with("Goal") else UITheme.MUTED)
+	v.add_child(UITheme.wrap(UITheme.label(why, 11, wc)))
+	v.add_child(UITheme.wrap(UITheme.label(String(m["gain"]), 11, UITheme.MUTED)))
+	h.add_child(v)
+	var act := String(m["action"])
+	var look: bool = act in LOOK_FIRST
+	var text := "Do it"
+	if m["type"] == "tab":
+		text = "Open"
+	elif look:
+		text = "Look"
+	elif int(m["moves"]) == 2:
+		text = "Do it (2)"
+	if int(m["pc"]) > 0:
+		text += "\n%d capital" % int(m["pc"])
+	var b := UITheme.button(text)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.custom_minimum_size.x = 84
+	b.pressed.connect(_do.bind(m, look))
+	h.add_child(b)
+	return card
+
+
+func _do(m: Dictionary, look: bool) -> void:
+	Audio.sfx("click")
+	if m["type"] == "diary":
+		Game.attend(int(m["index"]))
+	elif m["type"] == "action" and not look:
+		Game.do_action_on(String(m["iso"]), String(m["action"]))
+	else:
+		Game.guidance_go.emit(m)
+
+
+func _operations(s: GameState) -> void:
+	var ops: Array = s.us.get("ops", [])
+	var troops: Dictionary = s.us["troops"]
+	var n := ops.size() + troops.size()
+	if n == 0:
+		return
+	var f := UITheme.button("Already running (%d)  %s" % [n, "▾" if _running else "▸"])
+	f.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	f.pressed.connect(func():
+		_running = not _running
+		refresh())
+	_box.add_child(f)
+	if not _running:
+		return
+	for op in ops:
+		var b := UITheme.button("%s · %s" % [Actions.OP_NAMES[op["type"]], s.c(op["iso"]).get("name", op["iso"])], CountryPanel.OP_ICONS.get(op["type"], "score"))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(Game.show_country.bind(String(op["iso"])))
+		_box.add_child(b)
+	for iso in troops:
+		var b := UITheme.button("US troops · %s" % s.c(iso).get("name", iso), "military")
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(Game.show_country.bind(String(iso)))
+		_box.add_child(b)
+
+
+func _next_system(s: GameState) -> void:
+	var id := Unlocks.next_id(s)
+	if id == "":
+		return
+	var h := HBoxContainer.new()
+	var m := Unlocks.months_to_next(s)
+	var l := UITheme.label("Opens next: %s, in %d month%s" % [String(Unlocks.SYSTEMS[id]["name"]).to_lower().replace("cia", "CIA"), m, "" if m == 1 else "s"], 11, UITheme.MUTED)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	var b := UITheme.button("Open everything")
+	b.flat = true
+	b.add_theme_font_size_override("font_size", 11)
+	b.add_theme_color_override("font_color", UITheme.MUTED)
+	b.tooltip_text = "Skip the gradual start and show every option, figure and tab now."
+	b.pressed.connect(Game.open_everything)
+	h.add_child(b)
+	_box.add_child(h)
 
 
 static func crisis_card(s: GameState, c: Dictionary, detail: bool) -> Control:
@@ -83,122 +304,3 @@ static func crisis_card(s: GameState, c: Dictionary, detail: bool) -> Control:
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(h)
 	return p
-
-
-func _diary(s: GameState) -> void:
-	var head := HBoxContainer.new()
-	head.add_child(UITheme.caps("The diary · %s" % s.date_string()))
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(sp)
-	var left := Diary.slots_left(s)
-	head.add_child(UITheme.label("Time left", 11, UITheme.MUTED))
-	for i in Diary.SLOTS:
-		var pip := Panel.new()
-		pip.custom_minimum_size = Vector2(13, 13)
-		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		pip.add_theme_stylebox_override("panel", UITheme.box(UITheme.ACCENT if i < left else Color(0, 0, 0, 0), UITheme.ACCENT if i < left else UITheme.LINE, 3, 0))
-		head.add_child(pip)
-	_box.add_child(head)
-	var items := Diary.items(s)
-	if items.is_empty():
-		_box.add_child(UITheme.label("Nothing in the diary.", 12, UITheme.MUTED))
-	for i in items.size():
-		_box.add_child(_diary_row(s, i, items[i]))
-	if left == 0:
-		_box.add_child(UITheme.wrap(UITheme.label("Your month is full. Act on a country, or end the month.", 11, UITheme.MUTED)))
-	else:
-		_box.add_child(UITheme.wrap(UITheme.label("Engagements cost time, not political capital. Time you leave unused becomes a little political capital.", 11, UITheme.MUTED)))
-
-
-func _diary_row(s: GameState, index: int, it: Dictionary) -> Control:
-	var done: bool = it.get("done", false)
-	var check := Diary.available(s, index)
-	var ok: bool = check["ok"]
-	var card := PanelContainer.new()
-	var border := Color(UITheme.GOOD, 0.5) if done else (UITheme.LINE if ok else Color(1, 1, 1, 0.05))
-	card.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_2 if (ok or done) else Color(0.06, 0.08, 0.12), border, 7, 8))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	card.add_child(h)
-	var dv := VBoxContainer.new()
-	dv.custom_minimum_size.x = 34
-	dv.add_theme_constant_override("separation", -4)
-	var dn := UITheme.heading(str(int(it["day"])), 20, UITheme.TEXT if (ok or done) else UITheme.MUTED)
-	dn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dv.add_child(dn)
-	var wd := UITheme.caps(String(it.get("wd", "")), UITheme.MUTED, 9)
-	wd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dv.add_child(wd)
-	h.add_child(dv)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 1)
-	var title := UITheme.wrap(UITheme.bold(String(it["title"]), 13, UITheme.GOOD if done else (UITheme.TEXT if ok else UITheme.MUTED)))
-	v.add_child(title)
-	var sub := String(it["result"]) if done else String(it["text"])
-	v.add_child(UITheme.wrap(UITheme.label(sub, 11, UITheme.MUTED)))
-	h.add_child(v)
-	if done:
-		var tick := UITheme.chip("Done", UITheme.GOOD)
-		tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(tick)
-	else:
-		var b := UITheme.button("%s%s" % [_verb(String(it["kind"])), "  ●●" if int(it["slots"]) == 2 else ""], "", ok)
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		b.disabled = not ok
-		b.tooltip_text = String(check["reason"]) if not ok else ("Takes %d of your time slots." % int(it["slots"]) if int(it["slots"]) > 1 else "Takes one time slot.")
-		b.pressed.connect(func():
-			Audio.sfx("click")
-			_attend(index, it))
-		h.add_child(b)
-	if String(it["iso"]) != "":
-		var show := Button.new()
-		show.flat = true
-		show.icon = UITheme.icon("standing")
-		show.add_theme_constant_override("icon_max_width", 14)
-		show.tooltip_text = "Show %s on the map" % String(s.c(it["iso"]).get("name", ""))
-		show.focus_mode = Control.FOCUS_NONE
-		show.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		show.pressed.connect(Game.show_country.bind(String(it["iso"])))
-		h.add_child(show)
-	return card
-
-
-func _attend(index: int, _it: Dictionary) -> void:
-	Game.attend(index)
-
-
-static func _verb(kind: String) -> String:
-	return {"call": "Call", "dinner": "Host", "intel": "Attend", "hill": "Go", "townhall": "Go", "press": "Hold",
-		"troops": "Visit", "advisor": "Meet", "review": "Review", "purse": "Go", "un": "Speak", "rest": "Rest",
-		"crisis": "Work it", "hotline": "Pick up"}.get(kind, "Attend")
-
-
-func _attention(s: GameState) -> void:
-	var items := Guidance.suggest(s, Game.map_data, 5)
-	_box.add_child(HSeparator.new())
-	_box.add_child(UITheme.caps("Needs your attention"))
-	if items.is_empty():
-		_box.add_child(UITheme.label("Nothing pressing. Build on your mandate.", 12, UITheme.MUTED))
-	for it in items:
-		_box.add_child(NextSteps.row(it, false))
-
-
-func _operations(s: GameState) -> void:
-	var ops: Array = s.us.get("ops", [])
-	var troops: Dictionary = s.us["troops"]
-	if ops.is_empty() and troops.is_empty():
-		return
-	_box.add_child(HSeparator.new())
-	_box.add_child(UITheme.caps("Your operations (%d) and deployments (%d)" % [ops.size(), troops.size()]))
-	for op in ops:
-		var b := UITheme.button("%s · %s · month %d" % [Actions.OP_NAMES[op["type"]], s.c(op["iso"]).get("name", op["iso"]), int(op["months"])], CountryPanel.OP_ICONS.get(op["type"], "score"))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.pressed.connect(Game.show_country.bind(String(op["iso"])))
-		_box.add_child(b)
-	for iso in troops:
-		var b := UITheme.button("US troops · %s" % s.c(iso).get("name", iso), "military")
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.pressed.connect(Game.show_country.bind(String(iso)))
-		_box.add_child(b)

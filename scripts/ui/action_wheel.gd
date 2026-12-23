@@ -147,7 +147,7 @@ func _rebuild() -> void:
 		var check := Actions.available(s, iso, id)
 		var cost: Array = []
 		if Actions.pc_of(s, id) > 0:
-			cost.append("%d PC" % Actions.pc_of(s, id))
+			cost.append("%d capital" % Actions.pc_of(s, id))
 		if def["pool"] != "":
 			cost.append("$%.1fbn" % Actions.cost_of(s, id))
 		if float(check["chance"]) >= 0.0:

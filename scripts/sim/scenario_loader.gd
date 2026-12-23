@@ -45,7 +45,7 @@ static func load_events(scenario_id: String) -> Array:
 	return out
 
 
-static func new_game(scenario_id: String, agenda: String, elections: bool, seed_value: int, map_data: Dictionary, difficulty: String = "normal", persona: String = "statesman") -> GameState:
+static func new_game(scenario_id: String, agenda: String, elections: bool, seed_value: int, map_data: Dictionary, difficulty: String = "normal", persona: String = "statesman", guided: bool = false) -> GameState:
 	var base := "%s/%s" % [SCENARIO_ROOT, scenario_id]
 	var s := GameState.new()
 	s.scenario = read_json(base + "/scenario.json")
@@ -103,5 +103,8 @@ static func new_game(scenario_id: String, agenda: String, elections: bool, seed_
 	s.add_log("You take office. %s." % s.scenario.get("name", ""), "headline")
 	Mandates.roll(s, map_data)
 	s.stats["term_rolled"] = 0
+	if guided:
+		Unlocks.begin(s)
 	Diary.roll(s, map_data)
+	Outlook.mark(s)
 	return s

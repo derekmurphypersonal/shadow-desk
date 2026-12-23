@@ -25,6 +25,8 @@ func _init() -> void:
 					while not s.pending.is_empty():
 						Events.resolve(s, _choose(s, bot), map_data)
 					_act(s, bot, map_data)
+					if bot != "passive":
+						Moves.auto(s, map_data)
 					Simulation.tick(s, map_data, events)
 				endings[s.ending] = endings.get(s.ending, 0) + 1
 				score += s.agenda_score()
@@ -72,7 +74,6 @@ func _try(s: GameState, iso: String, id: String, map_data: Dictionary) -> bool:
 func _act(s: GameState, bot: String, map_data: Dictionary) -> void:
 	if bot == "passive":
 		return
-	Diary.auto(s, map_data)
 	var isos := s.active_isos()
 	# Budget: balanced and diplomat nudge domestic spending up modestly.
 	if bot in ["balanced", "diplomat"] and s.turn == 0:

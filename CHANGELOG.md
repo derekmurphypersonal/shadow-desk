@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.8.0 (2026-12-22)
+
+Easier to pick up and follow. This release takes things away from the player's first hours rather than adding more.
+
+- Three moves a month. Diary engagements and country actions now share one count. Most moves cost nothing else; political capital is only for big ones (peace talks, pacts, troops, strikes, wars, the presidency's darker powers) and for keeping some operations running. The same move on the same country counts once a month.
+- One list. The Desk replaces the separate diary and advice lists with "Your moves": the four best ideas, each saying what it is for (a goal, a crisis, re-election) and what it gives. Big attacks open the country first instead of acting on one click.
+- How am I doing? The top of the Desk says "On course to win", "Too close to call" or "On course to lose", where approval is heading, the biggest drag on it, history's grade so far, and what changed last month. Your three goals are always in view.
+- Simple first, depth later. A new presidency starts with two tabs and four figures. Political capital, ongoing programmes, the military, the budget, the CIA, alliances and full command open one at a time over the first year, each with a two-sentence explanation. A friend at war brings the generals in early. "Open everything" and "Full desk now" skip this. Existing saves keep everything open.
+- A new game is two clicks: pick a year, take the oath. Leader, agenda, difficulty and elections are under More options.
+- The first month is three steps instead of four, and How to play is about half as long.
+- Never more than a couple of briefings at once; the rest wait for next month unless they are urgent.
+- Plainer words: goals say what they ask ("Reach 70% approval", "Sign two peace deals or pacts"), "PC" is now "capital", and Briefings is now News.
+- Fixed: signing a defence pact now counts as a treaty. The advice had said so since 1.4, but it never did.
+- Fixed: the advice no longer suggests bombing a nuclear power, which could end the game.
+
 ## 1.7.0 (2026-12-17)
 
 More to play in a second term, and more variety everywhere.

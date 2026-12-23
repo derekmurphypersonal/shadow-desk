@@ -296,7 +296,7 @@ static func _final_card(s: GameState, c: Dictionary) -> void:
 			]
 		"breakout":
 			choices = [
-				{"label": "Strike the sites (15 PC)", "effects": [["us", "political_capital", -15], ["crisis", 36], ["us", "standing", -5], ["add", "$C", "relation", -25]], "advisors": {"defense": 3, "nsa": 3, "state": -4, "un": -5}},
+				{"label": "Strike the sites (15 capital)", "effects": [["us", "political_capital", -15], ["crisis", 36], ["us", "standing", -5], ["add", "$C", "relation", -25]], "advisors": {"defense": 3, "nsa": 3, "state": -4, "un": -5}},
 				{"label": "Offer sanctions relief for inspections", "effects": [["crisis", 20], ["us", "approval", -1], ["add", "$C", "relation", 8]], "advisors": {"state": 4, "un": 3, "nsa": -3}},
 				{"label": "Tighten the squeeze and wait", "effects": [["crisis", 6]], "advisors": {"treasury": 2, "cia": 1}},
 			]

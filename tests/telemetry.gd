@@ -33,7 +33,7 @@ func _init() -> void:
 			var diary_offered := 0
 			var diary_done := 0
 			for sd in seeds:
-				var s := ScenarioLoader.new_game(scen, "peacemaker", true, 1000 + sd, map_data, "normal", "statesman")
+				var s := ScenarioLoader.new_game(scen, "peacemaker", true, 1000 + sd, map_data, "normal", "statesman", true)
 				s.auto_minor = auto_minor
 				Events.check(s, events, map_data)
 				var run := 0
@@ -64,11 +64,10 @@ func _init() -> void:
 						longest_quiet = maxi(longest_quiet, run)
 					else:
 						run = 0
-					diary_offered += Diary.items(s).size()
-					diary_done += Diary.auto(s, map_data)
+					diary_offered += Moves.suggest(s, map_data, 5).size()
 					var pc := float(s.us["political_capital"])
 					pc_start += pc
-					var sug := Guidance.suggest(s, map_data, 3)
+					var sug := Moves.suggest(s, map_data, 3)
 					steps += sug.size()
 					var titles := []
 					for it in sug:
@@ -76,16 +75,7 @@ func _init() -> void:
 						if it["title"] in prev_titles:
 							steps_same += 1
 					prev_titles = titles
-					var done := 0
-					for it in Guidance.suggest(s, map_data, 6):
-						if done >= 3:
-							break
-						var iso := String(it["iso"])
-						var act := String(it["action"])
-						if iso != "" and act != "" and Actions.available(s, iso, act)["ok"]:
-							Actions.perform(s, iso, act, map_data)
-							act_kinds[act] = act_kinds.get(act, 0) + 1
-							done += 1
+					var done := Moves.auto(s, map_data)
 					acts += done
 					act_hist[done] = act_hist.get(done, 0) + 1
 					var before := float(s.us["political_capital"])
@@ -100,9 +90,9 @@ func _init() -> void:
 			print("first 12 months: %.2f cards a month" % (float(first12_cards) / maxf(first12_months, 1)))
 			print("quiet months (no card, no big news): %.0f%%   longest quiet run: %d months" % [100.0 * quiet / m, longest_quiet])
 			print("headlines per month: %.2f (big: %.2f)" % [headlines / m, big / m])
-			print("guided actions per month: %.2f   histogram %s   kinds %s" % [acts / m, str(act_hist), str(act_kinds)])
-			print("diary: %.1f engagements offered, %.1f kept per month" % [diary_offered / m, diary_done / m])
+			print("moves made per month: %.2f   histogram %s" % [acts / m, str(act_hist)])
+			print("move list: %.1f suggestions a month" % (float(diary_offered) / m))
 			print("crises: %.1f per presidency, %.0f%% ended well; hotline calls %.1f per presidency" % [float(crises) / seeds, 100.0 * crises_won / maxf(crises, 1), float(hot) / seeds])
 			print("PC at start of month: %.0f   net PC change per month incl. upkeep: %+.1f" % [pc_start / m, pc_regen / m])
-			print("next steps shown: %.2f per month; %.0f%% were already shown the month before" % [steps / m, 100.0 * steps_same / maxf(steps, 1)])
+			print("top moves shown: %.2f per month; %.0f%% were already shown the month before" % [steps / m, 100.0 * steps_same / maxf(steps, 1)])
 	quit()

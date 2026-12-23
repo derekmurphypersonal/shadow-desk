@@ -37,9 +37,12 @@ static func tick(s: GameState, map_data: Dictionary, events: Array) -> void:
 	_elections(s)
 	if s.game_over:
 		return
+	Unlocks.monthly(s)
+	_release_held(s)
 	Events.check(s, events, map_data)
 	Events.un_resolution(s)
 	Crises.after(s, map_data)
+	_hold_overflow(s)
 	s.us["quiet"] = 0 if not s.pending.is_empty() else int(s.us.get("quiet", 0)) + 1
 	Diary.roll(s, map_data)
 	if int(s.stats.get("term_rolled", 0)) != int(s.stats.get("term", 0)) and not s.game_over:
@@ -54,6 +57,36 @@ static func tick(s: GameState, map_data: Dictionary, events: Array) -> void:
 	s.score = s.agenda_score()
 	s.record_history()
 	Guidance.age(s, map_data)
+	Outlook.mark(s)
+
+
+## Never more than a couple of briefings at once: the rest wait for next month. Anything that cannot
+## wait (a crisis, a treaty ally under attack, an election, a threat to the presidency) goes through.
+const DESK_CARDS := 2
+
+
+static func _urgent(card: Dictionary) -> bool:
+	var id := String(card.get("id", ""))
+	return id.begins_with("crisis") or id.begins_with("power_") or id in ["pact_test", "election_review", "opening", "farewell_address", "last_pardons", "succession_trail"]
+
+
+static func _hold_overflow(s: GameState) -> void:
+	if not s.us.has("held"):
+		s.us["held"] = []
+	var i := s.pending.size() - 1
+	while s.pending.size() > DESK_CARDS and i >= 0:
+		if not _urgent(s.pending[i]):
+			s.us["held"].push_front(s.pending.pop_at(i))
+		i -= 1
+
+
+static func _release_held(s: GameState) -> void:
+	var held: Array = s.us.get("held", [])
+	while not held.is_empty() and s.pending.size() < DESK_CARDS:
+		var card: Dictionary = held.pop_front()
+		var ctx := String(card.get("ctx", ""))
+		if ctx == "" or s.is_active(ctx):
+			s.pending.append(card)
 
 
 static func _us_funds(s: GameState) -> void:
@@ -506,7 +539,7 @@ static func _us_politics(s: GameState) -> void:
 ## so a broke President can still act and a hoarder gains little by waiting.
 static func pc_regen(s: GameState) -> float:
 	var u: Dictionary = s.us
-	var base := 6.0 + (float(u["approval"]) - 50.0) * 0.08 + (float(u["congress"]) - 50.0) * 0.04
+	var base := 5.0 + (float(u["approval"]) - 50.0) * 0.08 + (float(u["congress"]) - 50.0) * 0.04
 	var tank := clampf(1.5 - float(u["political_capital"]) / 80.0, 0.5, 1.5)
 	return maxf(1.0, base * tank) * s.diff("pc") * Personas.mod(s, "pc", 1.0)
 

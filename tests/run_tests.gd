@@ -25,6 +25,7 @@ func _init() -> void:
 	_dark_path(map_data)
 	_desk(map_data)
 	_crises(map_data)
+	_simple(map_data)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -126,6 +127,7 @@ func _dark_path(map_data: Dictionary) -> void:
 	s.next_election_turn = s.end_turn
 	s.us["political_capital"] = 100.0
 	s.us["tyranny"] = 60.0
+	s.us["diary"]["slots"] = 3
 	check(Power.available(s, "third_term")["ok"], "third term available")
 	Power.perform(s, "third_term")
 	check(s.end_turn - s.turn > 40 and not s.elections_enabled, "third term extends rule")
@@ -380,3 +382,61 @@ func _crises(map_data: Dictionary) -> void:
 	var deb := Advisors.debate(d, d.pending[0])
 	check(deb.size() == 2 and deb[0]["id"] != deb[1]["id"] and String(deb[0]["line"]) != "" and String(deb[1]["line"]) != "", "a split cabinet argues its case")
 	check(Advisors.debate(d, {"id": "x", "choices": [{"label": "a", "advisors": {}}]}).is_empty(), "no debate when nobody has a view")
+
+
+## 1.8: three moves a month, systems that open one at a time, one list, and "how am I doing".
+func _simple(map_data: Dictionary) -> void:
+	for id in ["classic_1990", "modern_2026"]:
+		var events := ScenarioLoader.load_events(id)
+		var s := ScenarioLoader.new_game(id, "peacemaker", true, 14, map_data, "normal", "statesman", true)
+		s.auto_minor = true
+		Events.check(s, events, map_data)
+		check(Unlocks.guided(s) and s.us["unlocks"].is_empty(), "a guided game starts with every system closed")
+		check(not Actions.available(s, "FRA", "pact")["ok"] and not Unlocks.action_open(s, "strike"), "closed systems cannot be used")
+		check(Outlook.last_month(s) == "" and String(Outlook.election(s)["text"]) != "" and Outlook.grade(s) != "", "the outlook reads from month one")
+		# Three moves, shared by everything.
+		check(Diary.slots_left(s) == 3, "three moves a month")
+		check(Actions.available(s, "BRA", "envoy")["ok"], "an envoy is available")
+		var pc := float(s.us["political_capital"])
+		Actions.perform(s, "BRA", "envoy", map_data)
+		check(Diary.slots_left(s) == 2 and is_equal_approx(float(s.us["political_capital"]), pc), "an envoy costs a move and no capital")
+		check(not Actions.available(s, "BRA", "envoy")["ok"], "the same move on the same country counts once a month")
+		check(Moves.done(s).size() == 1, "the Desk shows what you did")
+		var list := Moves.suggest(s, map_data, 12)
+		check(list.size() >= 3, "there are always ideas (%d)" % list.size())
+		for m in list:
+			check(String(m["title"]) != "" and String(m["why"]) != "" and String(m["gain"]) != "", "every move says what it is for and what it gives")
+			check(m["action"] == "" or Unlocks.action_open(s, m["action"]), "the list never offers a closed system")
+			check(not (m["action"] in ["strike", "op_air"] and s.c(m["iso"]).get("nuclear", false)), "the list never suggests bombing a nuclear power")
+		Moves.auto(s, map_data)
+		check(Diary.slots_left(s) == 0 and not Actions.available(s, "IND", "envoy")["ok"], "no moves left, no more actions")
+		# One system at a time, all open within the year.
+		var opened := 0
+		for i in 12:
+			while not s.pending.is_empty():
+				Events.resolve(s, Events.cabinet_choice(s, s.pending[0]["choices"]), map_data)
+			Moves.auto(s, map_data)
+			Simulation.tick(s, map_data, events)
+			if s.game_over:
+				break
+			var n: int = s.us["unlocks"].size()
+			check(n - opened <= 1, "at most one new system a month")
+			opened = n
+			check(Diary.slots_left(s) == 3, "moves refill every month")
+			check(s.pending.size() <= 3, "never a pile of briefings (%d)" % s.pending.size())
+		check(s.game_over or opened == Unlocks.ORDER.size(), "everything is open within a year (%d)" % opened)
+		check(s.game_over or Outlook.last_month(s) != "", "last month is summed up")
+		var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())), map_data)
+		check(back.us["unlocks"].size() == opened and Outlook.last_month(back) == Outlook.last_month(s), "unlocks and summary survive save/load")
+		Unlocks.open_all(back)
+		check(not Unlocks.guided(back) and Unlocks.is_open(back, "power"), "the full desk opens everything")
+	var p := ScenarioLoader.new_game("modern_2026", "peacemaker", true, 3, map_data)
+	check(Unlocks.is_open(p, "power"), "without guidance everything is open")
+	p.us["congress"] = 100.0
+	p.us["political_capital"] = 100.0
+	for i in 20:
+		if p.c("CAN").get("pact", false):
+			break
+		p.c("CAN")["relation"] = 80.0
+		Actions.perform(p, "CAN", "pact", map_data)
+	check(int(p.us["treaties"]) == 1, "a defence pact counts as a treaty")

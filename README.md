@@ -4,7 +4,7 @@
 
 **The world is on your desk.** Shadow Desk is a geopolitical strategy game in the spirit of the early-90s presidential world-power simulations. You run US foreign policy one month at a time: read your daily brief, weigh seven advisors who each want something different, and decide where to send envoys, aid, sanctions, spies or the Marines. Then the world answers.
 
-Version 1.7.0 · Godot 4.7 · macOS, Windows, Linux
+Version 1.8.0 · Godot 4.7 · macOS, Windows, Linux
 
 ## Features
 
@@ -19,14 +19,15 @@ Version 1.7.0 · Godot 4.7 · macOS, Windows, Linux
 - **Defence pacts and credibility.** Sign pacts with close friends. When one is attacked, honour it or watch every ally reconsider.
 - **UN Security Council votes** and multi-month story arcs that remember what you did.
 - **Presidential Library.** Every presidency is recorded, with 20 achievements to earn.
-- **The President's diary.** Every month brings five or six dated engagements (calls to leaders, state dinners, CIA deep-dives, lunches on the Hill, town halls) and time for three. They cost time, not political capital, and each resolves on the spot.
+- **Three moves a month.** One list of suggested moves, each with what it is for and what it gives, or click a country and choose your own. Big moves such as peace talks, pacts and wars also cost political capital.
+- **Easy to pick up.** A new presidency starts with two tabs and a handful of moves, then opens one system at a time over the first year. "Full desk now" shows everything from day one.
+- **Always know how you're doing.** The Desk says whether you are on course to win, what is dragging you down, how your three goals stand and the grade history would give you today.
 - **See what you did.** Every briefing option shows what it costs and is likely to change; every decision ends with what it actually changed. At End month the month plays out day by day on the map.
 - **The map is the to-do list.** Pins mark what needs you. Click a country for a ring of the four option types, with your cabinet's pick in gold.
 - **Crises with a clock.** Hostage-takings, border standoffs, a race for the bomb, famines, coup plots, outbreaks and cyber attacks run for three or four months. Work them with diary time and the right moves; your hand is your chance that they end well.
 - **A second term with its own story.** Re-election brings lame-duck fights with Congress, the race to succeed you (back your Vice President, a rival governor, or nobody), your library, the last pardons and a farewell address, plus era-specific beats: the peace dividend and NATO's open door in the 1990s, a military-AI treaty and a race for the Moon in the 2030s.
 - **Hotline calls.** Short negotiations with the leaders who matter, known only by office and temperament. How you open and what you offer moves their mood.
 - **Advisors who argue.** When the cabinet is split, two advisors make their case on the briefing, in their own voices.
-- **Never lost.** The Desk tab lists your diary, what needs attention and everything you have running.
 - **Leader archetypes and the strongman path.** Play an Idealist, a Warlord, a Paranoid or a Strongman. Muzzle the press, pack the courts, rig the election, seize a third term, and live with the protests, impeachment drives, restless generals and assassins that follow.
 - **Five agendas, three difficulty levels, nine ways to end.** Win re-election, get impeached, lose your cabinet, or worse. History grades you at the end.
 

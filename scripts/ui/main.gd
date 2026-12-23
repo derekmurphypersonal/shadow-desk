@@ -17,19 +17,21 @@ const ENDING_TITLES := {
 	"deposed": "Deposed in a military coup", "resigned": "Resigned in disgrace", "dictator": "President for life",
 }
 const TOP_STATS := [
-	["date", "date", "Date"], ["approval", "approval", "Approval"], ["pc", "pc", "Political capital"],
-	["congress", "congress", "Congress"], ["standing", "standing", "World standing"], ["scandal", "scandal", "Scandal"],
-	["deficit", "deficit", "Deficit"], ["election", "election", "Next election"], ["agenda", "score", "Agenda score"],
+	["date", "date", "Date"], ["moves", "score", "Moves left"], ["approval", "approval", "Approval"], ["election", "election", "Election"],
+	["pc", "pc", "Capital"], ["congress", "congress", "Congress"], ["deficit", "deficit", "Deficit"], ["scandal", "scandal", "Scandal"],
+	["standing", "standing", "World standing"],
 ]
+## Figures that only appear once the player has been given the system they belong to.
+const TOP_NEEDS := {"pc": "capital", "congress": "capital", "deficit": "budget", "scandal": "covert", "standing": "alliances"}
 const TOP_TIPS := {
 	"approval": "Public approval. Below 50% on election day and you lose. Driven by domestic spending, deficits, scandal, wars and events.",
-	"pc": "Political capital: the currency of action. Regenerates monthly with approval and Congress support.",
+	"moves": "You get three moves a month: a call, an envoy, a deal, a strike. Unused moves become a little political capital.",
+	"pc": "Political capital: the price of big moves such as peace talks, pacts and wars. Refills every month, faster when you are popular.",
 	"congress": "Support in Congress. Decides trade deals and votes to authorise force. Below 40% plus a scandal of 100 means impeachment.",
 	"standing": "World standing. Raises peace-deal odds and approval; hurt by exposed covert ops and unprovoked strikes.",
 	"scandal": "Scandal. Fades by 1 a month. At 100 you face impeachment.",
 	"deficit": "Budget deficit as a share of GDP. Above 4% it drags on approval.",
 	"election": "Months until the next presidential election.",
-	"agenda": "Your agenda score: what history will judge you on.",
 }
 
 var map: WorldMap
@@ -51,7 +53,6 @@ var _show_election := false
 var _busy := false
 var _shot_spec := ""
 var wheel: ActionWheel
-var desk_strip: Button
 var tutorial_box: Tutorial
 var crisis_bar: HBoxContainer
 var _last_vals: Dictionary = {}      # top-bar figures as last shown, to arrow every change
@@ -62,6 +63,7 @@ var _new_month := false
 const TAB_DESK := 0
 const TAB_COUNTRY := 1
 const TAB_OVAL := 2
+const TAB_NEWS := 3
 const TAB_CABINET := 4
 const TAB_BUDGET := 5
 
@@ -98,13 +100,6 @@ func _ready() -> void:
 	wheel = ActionWheel.new().setup(map)
 	map_holder.add_child(wheel)
 	map_holder.add_child(_build_map_controls())
-	# The desk strip: time left in the diary, one click from the Desk tab.
-	desk_strip = UITheme.button("")
-	desk_strip.position = Vector2(14, 66)
-	desk_strip.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	desk_strip.tooltip_text = "Open the Desk: this month's diary and what needs your attention."
-	desk_strip.pressed.connect(func(): tabs.current_tab = TAB_DESK)
-	map_holder.add_child(desk_strip)
 	# Live crises sit above the map: what, how far along, how long left, how strong your hand is.
 	crisis_bar = HBoxContainer.new()
 	crisis_bar.position = Vector2(430, 14)
@@ -116,7 +111,7 @@ func _ready() -> void:
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.tab_changed.connect(func(_i): Audio.sfx("click", -6.0))
 	body.add_child(tabs)
-	for spec in [["Desk", DeskPanel.new()], ["Country", CountryPanel.new()], ["Oval Office", HomePanel.new()], ["Briefings", BriefingsPanel.new()],
+	for spec in [["Desk", DeskPanel.new()], ["Country", CountryPanel.new()], ["Oval Office", HomePanel.new()], ["News", BriefingsPanel.new()],
 			["Cabinet", CabinetPanel.new()], ["Budget", BudgetPanel.new()]]:
 		var c: Control = spec[1]
 		c.name = spec[0]
@@ -372,7 +367,7 @@ func _refresh() -> void:
 	if s.next_election_turn >= s.end_turn:
 		etxt = "Term ends %d mo" % (s.end_turn - s.turn)
 	_set_top("election", etxt, false, s.elections_enabled and s.next_election_turn - s.turn <= 3, NAN)
-	_set_top("agenda", "%d" % int(s.agenda_score()), s.agenda_score() > 0.0, s.agenda_score() < 0.0, s.agenda_score())
+	_set_top("moves", "%d of %d" % [Diary.slots_left(s), Diary.SLOTS], false, Diary.slots_left(s) == 0, NAN)
 	end_button.disabled = s.game_over
 	if not s.messages.is_empty():
 		var m: Dictionary = s.messages[s.messages.size() - 1]
@@ -417,7 +412,7 @@ func _open_hotline(index: int) -> void:
 
 
 func _refresh_strip(s: GameState) -> void:
-	if desk_strip == null:
+	if crisis_bar == null:
 		return
 	UITheme.clear(crisis_bar)
 	for c in Crises.list(s):
@@ -425,12 +420,13 @@ func _refresh_strip(s: GameState) -> void:
 		card.custom_minimum_size.x = 250
 		card.tooltip_text = Crises.helps_text(s, c)
 		crisis_bar.add_child(card)
-	var left := Diary.slots_left(s)
-	var pips := ""
-	for i in Diary.SLOTS:
-		pips += "●" if i < left else "○"
-	var need := Guidance.pins(s, Game.map_data).size()
-	desk_strip.text = "  DIARY  %s  %s%s  " % [pips, ("%d slot%s free" % [left, "" if left == 1 else "s"]) if left > 0 else "month full", ("   ·   %d pinned on the map" % need) if need > 0 else ""]
+	# Tabs and figures arrive with the systems they belong to.
+	tabs.set_tab_hidden(TAB_OVAL, not Unlocks.is_open(s, "power"))
+	tabs.set_tab_hidden(TAB_NEWS, not Unlocks.is_open(s, "military"))
+	tabs.set_tab_hidden(TAB_CABINET, not Unlocks.is_open(s, "alliances"))
+	tabs.set_tab_hidden(TAB_BUDGET, not Unlocks.is_open(s, "budget"))
+	for key in TOP_NEEDS:
+		(top_cells[key] as Control).visible = Unlocks.is_open(s, TOP_NEEDS[key]) or (key == "scandal" and float(s.us["scandal"]) >= 15.0)
 
 
 func show_toast(text: String) -> void:
@@ -470,6 +466,8 @@ func _end_month() -> void:
 	_digest_items = _digest_for(s.turn, s.turn)
 	_show_election = not s.last_election.is_empty() and int(s.last_election.get("turn", -1)) == s.turn
 	_new_month = true
+	if Unlocks.fresh(s) != "":
+		Audio.sfx("sting_win", -14.0)
 	if not _sweeping:
 		_celebrate(s.turn, s.turn)
 		_advance_flow()
@@ -500,7 +498,7 @@ func _sweep_entries(s: GameState, old_turn: int, mark: int) -> Array:
 		var tx := String(m["text"])
 		var tone := "neutral"
 		var pri := 1
-		if kind in ["war", "scandal"] or tx.begins_with("Mandate missed") or tx.contains("halted"):
+		if kind in ["war", "scandal"] or tx.begins_with("Goal missed") or tx.contains("halted"):
 			tone = "bad"
 			pri = 3
 		elif tx.begins_with("CRISIS ENDS BADLY"):
@@ -509,7 +507,7 @@ func _sweep_entries(s: GameState, old_turn: int, mark: int) -> Array:
 		elif tx.begins_with("CRISIS ENDS WELL"):
 			tone = "good"
 			pri = 4
-		elif tx.begins_with("MANDATE MET") or tx.begins_with("VICTORY") or tx.contains("ceasefire") or tx.contains("Western camp"):
+		elif tx.begins_with("GOAL MET") or tx.begins_with("VICTORY") or tx.contains("ceasefire") or tx.contains("Western camp"):
 			tone = "good"
 			pri = 3
 		elif kind == "op":
@@ -554,9 +552,9 @@ func _digest_for(last: int, first: int) -> Array:
 func _celebrate(last: int, first: int) -> void:
 	for m in Game.state.turn_headlines(last, first):
 		var tx := String(m["text"])
-		if tx.begins_with("MANDATE MET"):
+		if tx.begins_with("GOAL MET"):
 			Audio.sfx("sting_win", -8.0)
-			show_toast("Mandate met: " + tx.trim_prefix("MANDATE MET: ").split(".")[0])
+			show_toast("Goal met: " + tx.trim_prefix("GOAL MET: ").split(".")[0])
 			return
 
 
@@ -618,7 +616,7 @@ func _advance_flow() -> void:
 	Audio.music("situation")
 	if _new_month:
 		_new_month = false
-		# A new month: back to the Desk, where the new diary is waiting.
+		# A new month: back to the Desk, where the new moves are waiting.
 		if tutorial_box == null:
 			tabs.current_tab = TAB_DESK
 
@@ -709,37 +707,19 @@ func _show_help() -> void:
 	rt.bbcode_enabled = true
 	rt.fit_content = true
 	rt.custom_minimum_size = Vector2(580, 0)
-	rt.text = """[b]Each month[/b] you answer your briefings, keep up to three diary engagements, act on the world, then press [b]End month[/b] (Enter). The month then plays out on the map; click to skip.
+	rt.text = """[b]A month, in three steps.[/b] Answer your briefings. Make three moves from the list on the Desk, or click a country and choose your own. Press [b]End month[/b] (Enter) and watch what happens.
 
-[b]The diary[/b] (Desk tab) offers dated engagements: calls, dinners, intelligence deep-dives, the Hill, town halls. They cost time, not political capital, and time you leave unused becomes a little political capital.
+[b]How to win.[/b] Stay near 50% approval to be re-elected, meet your three goals, and leave office with a good grade from history. The top of the Desk always says how you are doing.
 
-[b]Crises[/b] run for three or four months: an opening briefing, a month or two to work it, a final decision, then an outcome. "Your hand" is your chance that it ends well. Time in the Situation Room (diary) and the right country actions strengthen it; every month of neglect weakens it.
+[b]How to lose.[/b] Lose an election, let scandal reach 100 while Congress is against you, drive four advisors out in a year, or worse.
 
-[b]Hotline calls[/b] with the leaders who matter are short negotiations. Read their temperament, choose how to open and what to offer, and watch their mood.
+[b]Political capital[/b] is only for big moves: peace talks, pacts, troops and wars. Everything else just takes a move.
 
-[b]On the map[/b], pins mark what needs you. Click a country for a ring of the four option types; the gold ring is what your cabinet would do. The Country tab has the full dossier.
+[b]Crises[/b] have a clock. "Your hand" is your chance that it ends well. Situation Room moves and help on the ground strengthen it; ignoring it weakens it.
 
-[b]Actions[/b] cost political capital (PC) and money from your budget funds. Hover any action to see its cost, odds and risks. Covert actions can be exposed, raising scandal and hurting world standing.
+[b]Hotline calls:[/b] read the leader's temperament, then choose how to open and what to offer.
 
-[b]Your cabinet[/b] advises on every country. Ignore them too often and they resign; four resignations in a year ends your presidency.
-
-[b]Rivals[/b] court countries with loans and arms. Envoys, aid and trade deals pull them back.
-
-[b]You lose[/b] if approval sinks below 50% on election day, if scandal hits 100 while Congress turns on you, or worse.
-
-[b]Keys[/b]: Enter end month · 1-6 map modes · 1-4 pick a briefing option · Space finish briefing text · Shift+Enter skip ahead · Esc deselect/menu · Cmd/Ctrl+F find a country · Cmd/Ctrl+S save · F11 fullscreen.
-
-[b]Mandates[/b]: each term brings three goals (Oval Office tab). Meeting them pays out approval and political capital.
-
-[b]Defence pacts[/b] deter attacks on your friends, but if an ally is invaded you must decide whether your word means anything.
-
-[b]Needs your attention[/b]: the list under the diary, and the pins on the map, show what your cabinet would do next. Click one to jump straight to it.
-
-[b]Leader archetypes[/b] tilt the rules: the Idealist, Reformer, Warlord, Paranoid and Strongman each have a perk and a flaw.
-
-[b]Executive power[/b] (Oval Office): emergencies, a muzzled press, packed courts, rigged or postponed elections, a third term. Each raises tyranny, which brings protests, impeachment, restless generals and assassins. Restoring civil liberties brings it down.
-
-[b]Assassinations[/b]: leaders abroad are killed by plotters, and your CIA can do it too. Presidents are targets as well, more so if hated."""
+[b]Keys:[/b] Enter end month · Shift+Enter skip ahead · 1-4 pick a briefing option · 1-6 map views · Esc menu · Cmd/Ctrl+F find a country · Cmd/Ctrl+S save."""
 	v.add_child(rt)
 	var b := UITheme.button("Got it", "", true)
 	b.pressed.connect(_close_modal)
@@ -970,11 +950,12 @@ All advisors and events are fictional. Countries are real; their leaders are nev
 
 
 func _show_new_game() -> void:
-	var v := _menu_panel(900)
+	var outer := _menu_panel(900)
+	var v := outer
 	v.add_child(UITheme.heading("New presidency", 34))
 	var metas := ScenarioLoader.list_scenarios()
 	var picked := {"scenario": 0, "agenda": "peacemaker", "difficulty": "normal", "persona": "statesman"}
-	v.add_child(UITheme.caps("Choose your moment"))
+	v.add_child(UITheme.label("Pick a year and start. The game teaches itself, one system at a time.", 14, UITheme.MUTED))
 	var cards := HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 14)
 	var card_buttons: Array = []
@@ -1015,6 +996,21 @@ func _show_new_game() -> void:
 		card_buttons.append(b)
 		cards.add_child(b)
 	v.add_child(cards)
+
+	# ---- Everything else is optional and folded away.
+	var fold := UITheme.button("More options  ▸")
+	fold.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	fold.flat = true
+	fold.add_theme_color_override("font_color", UITheme.MUTED)
+	outer.add_child(fold)
+	v = VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	v.visible = false
+	outer.add_child(v)
+	var extra := v
+	fold.pressed.connect(func():
+		extra.visible = not extra.visible
+		fold.text = "More options  %s" % ("▾" if extra.visible else "▸"))
 
 	# ---- Leader archetype
 	v.add_child(UITheme.caps("What kind of leader are you?"))
@@ -1091,8 +1087,14 @@ func _show_new_game() -> void:
 	el.button_pressed = true
 	el.focus_mode = Control.FOCUS_NONE
 	dg.add_child(el)
+	var full := CheckButton.new()
+	full.text = "Full desk now"
+	full.tooltip_text = "For experienced players: every system is open from the first month."
+	full.focus_mode = Control.FOCUS_NONE
+	dg.add_child(full)
 	row.add_child(dg)
 	v.add_child(row)
+	v = outer
 	var br := HBoxContainer.new()
 	var back := UITheme.button("Back")
 	back.custom_minimum_size = Vector2(120, 44)
@@ -1107,13 +1109,13 @@ func _show_new_game() -> void:
 	go.add_theme_font_size_override("font_size", 20)
 	go.pressed.connect(func():
 		var id: String = metas[picked["scenario"]]["id"]
-		_start_game(id, picked["agenda"], el.button_pressed, picked["difficulty"], picked["persona"]))
+		_start_game(id, picked["agenda"], el.button_pressed, picked["difficulty"], picked["persona"], not full.button_pressed))
 	br.add_child(go)
 	v.add_child(br)
 
 
-func _start_game(id: String, agenda: String, elections: bool, difficulty: String, persona: String = "statesman") -> void:
-	Game.new_game(id, agenda, elections, -1, difficulty, persona)
+func _start_game(id: String, agenda: String, elections: bool, difficulty: String, persona: String = "statesman", guided: bool = true) -> void:
+	Game.new_game(id, agenda, elections, -1, difficulty, persona, guided)
 	# Oath transition.
 	var fade := ColorRect.new()
 	fade.color = Color(0, 0, 0, 1)
@@ -1168,7 +1170,7 @@ func _enter_game(_fresh: bool) -> void:
 
 func _run_tutorial() -> void:
 	tutorial_box = Tutorial.new()
-	tutorial_box.position = Vector2(14, 108)
+	tutorial_box.position = Vector2(14, 66)
 	(map.get_parent() as Control).add_child(tutorial_box)
 	var box := tutorial_box
 	box.finished.connect(func():
@@ -1276,7 +1278,7 @@ func _dev_screenshot(spec: String) -> void:
 	var view := parts[5] if parts.size() > 5 else ""
 	Settings.values["tutorial_done"] = true
 	Settings.values["voice_enabled"] = false
-	Game.new_game(scenario, "peacemaker", true, 1990)
+	Game.new_game(scenario, "peacemaker", true, 1990, "normal", "statesman", not view.begins_with("full"))
 	if view == "pact":
 		Game.state.c("KWT")["pact"] = true
 		Game.state.c("IRQ")["ambition"] = 95.0
@@ -1290,6 +1292,14 @@ func _dev_screenshot(spec: String) -> void:
 		mode_select.select(m)
 		_on_mode(m)
 	Game.select(iso)
+	if view.begins_with("full"):
+		tabs.current_tab = int(view.trim_prefix("full:"))
+	if view == "options":
+		_show_menu()
+		_show_new_game()
+		for b in find_children("*", "Button", true, false):
+			if b.text.begins_with("More options"):
+				b.pressed.emit()
 	if view.begins_with("tab:"):
 		tabs.current_tab = int(view.trim_prefix("tab:"))
 	if view == "smoke":
@@ -1325,8 +1335,12 @@ func _dev_screenshot(spec: String) -> void:
 				Game.state_changed.emit()
 				_advance_flow()
 				continue
-			for i in Diary.items(Game.state).size():
-				Game.attend(i)
+			for i in 6:
+				# Press the top "Do it" on the Desk, exactly as a player would.
+				var list := Moves.suggest(Game.state, Game.map_data, 12).filter(func(x): return x["type"] != "tab" and not x["action"] in DeskPanel.LOOK_FIRST)
+				if list.is_empty() or Diary.slots_left(Game.state) == 0:
+					break
+				(tabs.get_child(TAB_DESK) as DeskPanel)._do(list[0], false)
 				for guard2 in 60:
 					await get_tree().process_frame
 					var open := false
@@ -1339,7 +1353,9 @@ func _dev_screenshot(spec: String) -> void:
 			Game.select(iso)
 			wheel.open(iso)
 			Game.do_action("envoy")
-			tabs.current_tab = (m % 6)
+			var tb := m % 6
+			if not tabs.is_tab_hidden(tb):
+				tabs.current_tab = tb
 			_end_month()
 		print("SMOKE OK: turn %d, %s, diary used %d" % [Game.state.turn, Game.state.date_string(), int(Game.state.stats.get("diary", 0))])
 		get_tree().quit()
@@ -1452,6 +1468,11 @@ func _dev_screenshot(spec: String) -> void:
 					Actions.perform(s, job[0], job[1], Game.map_data)
 			Game.state_changed.emit()
 			Game.select(iso)
+	for i in 20:
+		await get_tree().process_frame
+	var cnt := {"buttons": 0, "words": 0, "numbers": 0}
+	_audit(self, cnt)
+	print("AUDIT %s %s" % [view, str(cnt)])
 	var wait := 40 if view != "election" else 400
 	if view == "fx":
 		wait = 6
@@ -1464,3 +1485,24 @@ func _dev_screenshot(spec: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(parts[0])
 	get_tree().quit()
+
+
+## Dev: how much is on screen. Counts what a player can press and has to read inside the window.
+func _audit(n: Node, cnt: Dictionary) -> void:
+	if n is Control:
+		var c := n as Control
+		if not c.is_visible_in_tree() or c.modulate.a < 0.05:
+			return
+		var r := c.get_global_rect()
+		var seen := r.size.x > 1.0 and get_viewport_rect().intersects(r) and r.get_center().y < size.y - 8.0
+		if seen and n is BaseButton and not (n as BaseButton).disabled:
+			cnt["buttons"] += 1
+		if seen and (n is Label or n is Button) and String(n.get("text")) != "":
+			for w in String(n.get("text")).split(" ", false):
+				cnt["words"] += 1
+				for ch in w:
+					if ch >= "0" and ch <= "9":
+						cnt["numbers"] += 1
+						break
+	for ch in n.get_children():
+		_audit(ch, cnt)

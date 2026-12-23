@@ -14,7 +14,7 @@
   "text": "European capitals are pushing for a ceasefire along current lines, backed by security guarantees. Kyiv wants firm commitments; Moscow wants sanctions relief.",
   "choices": [
    {
-    "label": "Back a ceasefire with security guarantees (20 PC)",
+    "label": "Back a ceasefire with security guarantees (20 capital)",
     "effects": [
      [
       "us",
@@ -162,7 +162,7 @@
   ],
   "choices": [
    {
-    "label": "Sail a carrier group through the Strait (10 PC)",
+    "label": "Sail a carrier group through the Strait (10 capital)",
     "effects": [
      [
       "us",
@@ -195,7 +195,7 @@
     }
    },
    {
-    "label": "Quiet diplomacy with Beijing (5 PC)",
+    "label": "Quiet diplomacy with Beijing (5 capital)",
     "effects": [
      [
       "us",
@@ -307,7 +307,7 @@
     }
    },
    {
-    "label": "Sanctions and an allied coalition (15 PC)",
+    "label": "Sanctions and an allied coalition (15 capital)",
     "effects": [
      [
       "us",
@@ -326,7 +326,7 @@
     }
    },
    {
-    "label": "Seek a negotiated end (20 PC)",
+    "label": "Seek a negotiated end (20 capital)",
     "effects": [
      [
       "us",
@@ -368,7 +368,7 @@
   "once": true,
   "choices": [
    {
-    "label": "Tighten chip export controls (10 PC)",
+    "label": "Tighten chip export controls (10 capital)",
     "effects": [
      [
       "us",
@@ -400,7 +400,7 @@
     }
    },
    {
-    "label": "Propose an AI safety summit (5 PC)",
+    "label": "Propose an AI safety summit (5 capital)",
     "effects": [
      [
       "us",
@@ -652,7 +652,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Negotiate: sanctions relief for limits (15 PC)",
+    "label": "Negotiate: sanctions relief for limits (15 capital)",
     "effects": [
      [
       "us",
@@ -698,7 +698,7 @@
     }
    },
    {
-    "label": "Strike the enrichment sites (20 PC)",
+    "label": "Strike the enrichment sites (20 capital)",
     "effects": [
      [
       "us",
@@ -784,7 +784,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Shuttle diplomacy (15 PC)",
+    "label": "Shuttle diplomacy (15 capital)",
     "effects": [
      [
       "us",
@@ -912,7 +912,7 @@
     }
    },
    {
-    "label": "Offer talks without preconditions (10 PC)",
+    "label": "Offer talks without preconditions (10 capital)",
     "effects": [
      [
       "us",
@@ -1009,7 +1009,7 @@
     }
    },
    {
-    "label": "Regional diplomacy (5 PC)",
+    "label": "Regional diplomacy (5 capital)",
     "effects": [
      [
       "us",
@@ -1081,7 +1081,7 @@
     }
    },
    {
-    "label": "Propose an Arctic council summit (5 PC)",
+    "label": "Propose an Arctic council summit (5 capital)",
     "effects": [
      [
       "us",
@@ -1276,7 +1276,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Joint task force with Mexico (5 PC)",
+    "label": "Joint task force with Mexico (5 capital)",
     "effects": [
      [
       "us",
@@ -1371,7 +1371,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Back a debt-relief deal (10 PC)",
+    "label": "Back a debt-relief deal (10 capital)",
     "effects": [
      [
       "us",
@@ -1496,7 +1496,7 @@
     }
    },
    {
-    "label": "Propose a joint mission (5 PC)",
+    "label": "Propose a joint mission (5 capital)",
     "effects": [
      [
       "us",
@@ -1618,7 +1618,7 @@
     }
    },
    {
-    "label": "Send US forces (10 PC)",
+    "label": "Send US forces (10 capital)",
     "effects": [
      [
       "us",
@@ -1684,7 +1684,7 @@
   "effects": [],
   "choices": [
    {
-    "label": "Naval escorts and strikes (10 PC)",
+    "label": "Naval escorts and strikes (10 capital)",
     "effects": [
      [
       "us",
@@ -1796,7 +1796,7 @@
     }
    },
    {
-    "label": "Broker talks (5 PC)",
+    "label": "Broker talks (5 capital)",
     "effects": [
      [
       "us",
@@ -1864,7 +1864,7 @@
     }
    },
    {
-    "label": "Give diplomacy one more chance (10 PC)",
+    "label": "Give diplomacy one more chance (10 capital)",
     "effects": [
      [
       "us",
@@ -1905,7 +1905,7 @@
     }
    },
    {
-    "label": "Strike the site (15 PC)",
+    "label": "Strike the site (15 capital)",
     "effects": [
      [
       "us",
@@ -2164,7 +2164,7 @@
     }
    },
    {
-    "label": "Propose shared Arctic rules (5 PC)",
+    "label": "Propose shared Arctic rules (5 capital)",
     "effects": [
      [
       "us",

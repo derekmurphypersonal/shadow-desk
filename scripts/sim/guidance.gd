@@ -61,6 +61,7 @@ static func suggest(s: GameState, map_data: Dictionary, limit: int = 5) -> Array
 			continue
 		var step := _mandate_step(s, m, map_data)
 		if not step.is_empty():
+			step["goal"] = String(m["title"])
 			out.append(step)
 
 	# ---- Threats and opportunities ----
@@ -129,6 +130,10 @@ static func suggest(s: GameState, map_data: Dictionary, limit: int = 5) -> Array
 		if near != "":
 			out.append(_i(32, "diplomacy", "Envoy to %s" % s.c(near)["name"], "Relations are %d: %d short of %s." % [int(s.c(near)["relation"]), int(ceil(near_gap)), "a trade deal" if float(s.c(near)["relation"]) < 20.0 else "a defence pact"], near, "", "envoy"))
 
+	# A guided presidency only hears about systems that are open.
+	if Unlocks.guided(s):
+		var tab_needs := {"budget": "budget", "cabinet": "alliances", "oval": "power"}
+		out = out.filter(func(it): return (it["action"] == "" or Unlocks.action_open(s, it["action"])) and (it["tab"] == "" or it["pri"] >= 88 or Unlocks.is_open(s, tab_needs.get(it["tab"], "power"))))
 	# Advice that has sat at the top for months goes stale: let other things through for a while.
 	# Crises and the run-up to an election never step aside.
 	var ages: Dictionary = u.get("advice_age", {})
@@ -237,6 +242,8 @@ static func _mandate_step(s: GameState, m: Dictionary, map_data: Dictionary) -> 
 		"freedom":
 			return _i(64, "standing", tag + "open up " + nm, "Freedom is %d and must reach %d. Aid and trade build a middle class; covert funding of the opposition is faster but risky." % [int(s.c(iso)["freedom"]), int(m["target"])], iso, "", "op_aid")
 		"terror":
+			if s.c(iso).get("nuclear", false):
+				return _i(68, "covert", tag + "shut down the havens in " + nm, "Terror ties are %d. Never bomb a nuclear power: work through a covert campaign." % int(s.c(iso)["terror"]), iso, "", "op_covert")
 			return _i(68, "war", tag + "shut down the havens in " + nm, "Terror ties are %d. Air strikes cut them fast; a covert campaign is quieter." % int(s.c(iso)["terror"]), iso, "", "strike")
 		"protect":
 			if not s.us["troops"].has(iso) and not s.c(iso).get("pact", false):

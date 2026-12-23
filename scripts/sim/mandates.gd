@@ -34,30 +34,30 @@ static func roll(s: GameState, map_data: Dictionary) -> void:
 			"desc": "Bring %s's relations with the US to 40 or more." % s.c(flip)["name"]})
 	# Grow the circle of friends.
 	var friends := _count(s, func(d): return float(d["relation"]) >= 60.0)
-	pool.append({"kind": "allies", "target": friends + 4, "start": friends, "title": "Widen the circle",
+	pool.append({"kind": "allies", "target": friends + 4, "start": friends, "title": "Win 4 more close friends",
 		"desc": "Have %d countries with relations of 60 or more." % (friends + 4)})
 	# Approval and standing.
 	var appr_t := clampf(maxf(55.0, float(s.us["approval"]) + 8.0), 55.0, 72.0)
 	if float(s.us["approval"]) < appr_t:
-		pool.append({"kind": "approval", "target": appr_t, "start": float(s.us["approval"]), "title": "Win the country over",
+		pool.append({"kind": "approval", "target": appr_t, "start": float(s.us["approval"]), "title": "Reach %d%% approval" % int(appr_t),
 			"desc": "Reach %d%% approval." % int(appr_t)})
 	var stand_t := clampf(maxf(75.0, float(s.us.get("standing", 50.0)) + 10.0), 75.0, 90.0)
 	if float(s.us.get("standing", 50.0)) < stand_t:
-		pool.append({"kind": "standing", "target": stand_t, "start": float(s.us.get("standing", 50.0)), "title": "Restore America's standing",
+		pool.append({"kind": "standing", "target": stand_t, "start": float(s.us.get("standing", 50.0)), "title": "Raise world standing to %d" % int(stand_t),
 			"desc": "Raise world standing to %d." % int(stand_t)})
-	pool.append({"kind": "treaties", "target": int(s.us["treaties"]) + 2, "start": int(s.us["treaties"]), "title": "Peacemaker in chief",
-		"desc": "Sign two peace deals or treaties this term."})
+	pool.append({"kind": "treaties", "target": int(s.us["treaties"]) + 2, "start": int(s.us["treaties"]), "title": "Sign two peace deals or pacts",
+		"desc": "Broker two peace deals or sign two defence pacts this term."})
 	# Raise freedom in the least free large country that isn't hostile.
 	var closed := _top(s, isos, func(d): return 100.0 - float(d["freedom"]) if float(d["pop"]) > 10.0 and float(d["relation"]) > -50.0 else -1.0)
 	if closed != "":
 		var tgt := float(s.c(closed)["freedom"]) + 15.0
 		pool.append({"kind": "freedom", "iso": closed, "target": tgt, "start": float(s.c(closed)["freedom"]),
-			"title": "Open up %s" % s.c(closed)["name"], "desc": "Raise freedom in %s to %d." % [s.c(closed)["name"], int(tgt)]})
+			"title": "More freedom in %s" % s.c(closed)["name"], "desc": "Raise freedom in %s to %d." % [s.c(closed)["name"], int(tgt)]})
 	# Defuse a terror haven.
 	var haven := _top(s, isos, func(d): return float(d["terror"]))
 	if haven != "" and float(s.c(haven)["terror"]) > 50.0:
 		pool.append({"kind": "terror", "iso": haven, "target": 30.0, "start": float(s.c(haven)["terror"]),
-			"title": "Shut down the havens in %s" % s.c(haven)["name"], "desc": "Cut %s's terror ties to 30 or below." % s.c(haven)["name"]})
+			"title": "End terror havens in %s" % s.c(haven)["name"], "desc": "Cut %s's terror ties to 30 or below." % s.c(haven)["name"]})
 	# Protect a threatened friend.
 	for iso in isos:
 		var d := s.c(iso)
@@ -69,7 +69,7 @@ static func roll(s: GameState, map_data: Dictionary) -> void:
 						"desc": "%s must not fall to %s or any invader this term." % [d["name"], nd["name"]]})
 					break
 	# Fiscal discipline.
-	pool.append({"kind": "deficit", "target": float(s.us["deficit_pct_baseline"]) - 0.5, "title": "Balance the books",
+	pool.append({"kind": "deficit", "target": float(s.us["deficit_pct_baseline"]) - 0.5, "title": "Cut the deficit",
 		"desc": "Be at or under %.1f%% deficit when the term ends." % (float(s.us["deficit_pct_baseline"]) - 0.5)})
 
 	# Three distinct picks, agenda-flavoured: favour kinds that suit the agenda.
@@ -99,7 +99,7 @@ static func roll(s: GameState, map_data: Dictionary) -> void:
 		m["deadline"] = deadline
 		m["term"] = s.elections_won + 1
 	s.mandates = picked
-	s.add_log("Your mandate for this term: %s." % ", ".join(picked.map(func(m): return String(m["title"]))), "cabinet")
+	s.add_log("Your goals for this term: %s." % ", ".join(picked.map(func(m): return String(m["title"]))), "cabinet")
 
 
 static func progress(s: GameState, m: Dictionary) -> float:
@@ -175,14 +175,14 @@ static func _complete(s: GameState, m: Dictionary) -> void:
 	s.us["approval"] = clampf(float(s.us["approval"]) + REWARD_APPROVAL, 0.0, 100.0)
 	s.us["political_capital"] = clampf(float(s.us["political_capital"]) + REWARD_PC, 0.0, 100.0)
 	s.stats["mandates_done"] = int(s.stats.get("mandates_done", 0)) + 1
-	s.add_log("MANDATE MET: %s. Approval +%d, political capital +%d." % [m["title"], int(REWARD_APPROVAL), int(REWARD_PC)], "headline")
-	s.fx.append({"iso": m.get("iso", "USA"), "kind": "victory", "text": "Mandate met"})
+	s.add_log("GOAL MET: %s. Approval +%d, political capital +%d." % [m["title"], int(REWARD_APPROVAL), int(REWARD_PC)], "headline")
+	s.fx.append({"iso": m.get("iso", "USA"), "kind": "victory", "text": "Goal met"})
 
 
 static func _fail(s: GameState, m: Dictionary) -> void:
 	m["status"] = "failed"
 	s.us["approval"] = clampf(float(s.us["approval"]) - 1.0, 0.0, 100.0)
-	s.add_log("Mandate missed: %s." % m["title"], "cabinet")
+	s.add_log("Goal missed: %s." % m["title"], "cabinet")
 
 
 static func _top(s: GameState, isos: Array, score: Callable) -> String:
